@@ -68,7 +68,7 @@
   },
   "weatherWarning": {
     "title": "Weather Warnings",
-    "badge": "Weather Warning Issued",
+    "more": "View {{count}} more",
     "empty": "No recent warnings"
   },
   "timeAgo": {

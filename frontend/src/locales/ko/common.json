@@ -68,7 +68,7 @@
   },
   "weatherWarning": {
     "title": "기상특보",
-    "badge": "기상특보 발표",
+    "more": "외 {{count}}건 보기",
     "empty": "최근 발표된 특보가 없습니다"
   },
   "timeAgo": {

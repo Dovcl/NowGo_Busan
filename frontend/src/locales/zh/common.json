@@ -68,7 +68,7 @@
   },
   "weatherWarning": {
     "title": "气象特报",
-    "badge": "气象特报发布",
+    "more": "查看其余{{count}}条",
     "empty": "暂无最近发布的特报"
   },
   "timeAgo": {
