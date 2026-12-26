@@ -167,9 +167,9 @@ export default function Home() {
             <span className="material-symbols-outlined text-[18px]">chevron_right</span>
           </Link>
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-1 gap-y-7 lg:gap-x-2 lg:gap-y-9 lg:pl-16">
-          {places.map((place, index) => (
-            <TopPlace key={place.id} place={place} index={index} />
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-x-3 gap-y-7 lg:gap-x-4 lg:gap-y-9 px-5 lg:px-16">
+          {places.map((place) => (
+            <TopPlace key={place.id} place={place} />
           ))}
         </div>
         <p className="px-5 lg:px-16 mt-6 text-sm text-on-surface-variant">{tCommon("photoCredit")}</p>
@@ -178,28 +178,18 @@ export default function Home() {
   )
 }
 
-// TOP 10 사진 벽에서 넓게 놓는 칸 — 1위는 가장 크게, 6·9·10위는 두 칸 폭(데스크톱 4칸 기준으로 빈자리가 없음)
-const WIDE_CELL = {
-  0: "col-span-2 lg:row-span-2",
-  5: "lg:col-span-2",
-  8: "lg:col-span-2",
-  9: "col-span-2",
-}
-
-function TopPlace({ place, index }) {
-  const first = index === 0
+// TOP 10 한 칸 — 사진은 모두 같은 4:3 크기
+function TopPlace({ place }) {
   return (
-    <Link to={`/place/${place.id}`} className={`group min-w-0 ${WIDE_CELL[index] ?? ""}`}>
-      <Photo src={place.image} alt={place.name} className={`w-full ${first ? "h-[280px] lg:h-[488px]" : "h-[150px] lg:h-[200px]"}`} />
-      <div className="flex flex-wrap xl:flex-nowrap items-start gap-x-2 gap-y-0.5 pt-2.5 pl-2.5 pr-3 lg:pl-0">
-        <span className="w-[26px] shrink-0 font-heading text-[22px] leading-[26px] text-primary">{place.rank}</span>
-        <div className="flex-1 min-w-[96px]">
-          <h3 className={`group-hover:text-primary transition-colors ${first ? "font-heading font-normal text-2xl leading-[34px]" : "text-[15px] leading-[22px] font-medium"}`}>
-            {place.name}
-          </h3>
+    <Link to={`/place/${place.id}`} className="group min-w-0">
+      <Photo src={place.image} alt={place.name} className="w-full aspect-[4/3]" />
+      <div className="flex items-start gap-2 pt-2.5">
+        <span className="shrink-0 font-heading text-[22px] leading-[24px] text-primary">{place.rank}</span>
+        <div className="min-w-0">
+          <h3 className="text-base leading-6 font-medium group-hover:text-primary transition-colors">{place.name}</h3>
           <p className="text-sm text-on-surface-variant">{place.category}</p>
+          <ScoreLabel score={place.score} status={place.status ?? scoreToStatus(place.score)} className="mt-1" />
         </div>
-        <ScoreLabel score={place.score} status={place.status ?? scoreToStatus(place.score)} className="ml-[34px] xl:ml-0" />
       </div>
     </Link>
   )
