@@ -116,18 +116,18 @@ export default function AdminUserManagement() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="px-4 md:px-container-margin py-6 pb-24 md:pb-8 max-w-6xl mx-auto w-full flex flex-col gap-gutter">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="page">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
           <div>
-            <h1 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg font-bold text-on-surface">
+            <h1 className="page-title">
               {t("userManagement.title")}
             </h1>
-            <p className="font-body-md text-body-md text-on-surface-variant mt-1">{t("userManagement.subtitle")}</p>
+            <p className="text-on-surface-variant mt-1.5">{t("userManagement.subtitle")}</p>
           </div>
           <div className="flex gap-2 shrink-0">
             <a
               href={adminUsersExportUrl()}
-              className="flex items-center gap-2 border border-outline-variant rounded-lg px-4 py-2 font-label-sm text-[13px] font-bold text-on-surface hover:bg-surface-container-low transition-colors"
+              className="btn"
             >
               <span className="material-symbols-outlined text-[18px]">download</span>
               {t("userManagement.exportCsv")}
@@ -135,7 +135,7 @@ export default function AdminUserManagement() {
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 bg-primary text-on-primary rounded-lg px-4 py-2 font-label-sm text-[13px] font-bold hover:bg-primary/90 transition-colors"
+              className="btn btn-primary"
             >
               <span className="material-symbols-outlined text-[18px]">add</span>
               {t("userManagement.addAccount")}
@@ -143,18 +143,18 @@ export default function AdminUserManagement() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter">
-          <StatCard label={t("userManagement.totalUsers")} value={stats?.total_users} icon="group" />
-          <StatCard label={t("userManagement.newToday")} value={stats?.new_today} icon="person_add" />
+        <div className="flex gap-16 my-7">
+          <StatCard label={t("userManagement.totalUsers")} value={stats?.total_users} />
+          <StatCard label={t("userManagement.newToday")} value={stats?.new_today} />
         </div>
 
-        <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-4 flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <div>
+          <div className="flex flex-wrap items-center gap-2 mb-4">
             <select
               value=""
               disabled={selected.length === 0 || busy}
               onChange={(e) => runBulk(e.target.value)}
-              className="border border-outline-variant rounded-lg px-3 py-2 font-label-sm text-[13px] bg-surface-container-lowest disabled:opacity-40"
+              className="btn px-3"
             >
               <option value="" disabled>
                 {t("userManagement.bulkAction", { count: selected.length })}
@@ -171,14 +171,14 @@ export default function AdminUserManagement() {
                 setStatus(e.target.value)
                 setPage(1)
               }}
-              className="border border-outline-variant rounded-lg px-3 py-2 font-label-sm text-[13px] bg-surface-container-lowest"
+              className="btn px-3"
             >
               <option value="">{t("userManagement.statusAll")}</option>
               <option value="active">{t("userManagement.statusActive")}</option>
               <option value="withdrawn">{t("userManagement.statusWithdrawn")}</option>
             </select>
 
-            <div className="flex items-center gap-1 font-label-sm text-[13px] text-on-surface-variant">
+            <div className="flex flex-wrap items-center gap-1.5 text-[15px]">
               {t("userManagement.joinDate")}
               <input
                 type="date"
@@ -187,7 +187,7 @@ export default function AdminUserManagement() {
                   setDateFrom(e.target.value)
                   setPage(1)
                 }}
-                className="[color-scheme:light] bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg px-2 py-1.5 font-label-sm text-[12px]"
+                className="h-[46px] px-2 border border-outline-variant bg-surface text-sm"
               />
               ~
               <input
@@ -197,12 +197,12 @@ export default function AdminUserManagement() {
                   setDateTo(e.target.value)
                   setPage(1)
                 }}
-                className="[color-scheme:light] bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg px-2 py-1.5 font-label-sm text-[12px]"
+                className="h-[46px] px-2 border border-outline-variant bg-surface text-sm"
               />
             </div>
 
             <div className="relative flex-1 min-w-[200px]">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">
                 search
               </span>
               <input
@@ -213,21 +213,21 @@ export default function AdminUserManagement() {
                   setPage(1)
                 }}
                 placeholder={t("userManagement.searchPlaceholder")}
-                className="w-full bg-surface-container border border-outline-variant rounded-full pl-9 pr-3 py-2 font-label-sm text-[13px] outline-none focus:border-primary transition-colors"
+                className="field pl-10"
               />
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
+          <div className="overflow-x-auto border-t-2 border-on-surface">
+            <table className="w-full text-left whitespace-nowrap">
               <thead>
-                <tr className="border-b border-outline-variant/30">
+                <tr className="border-b border-line">
                   <th className="py-2 pr-2 w-8">
                     <input
                       type="checkbox"
                       checked={items?.length > 0 && selected.length === items.length}
                       onChange={toggleSelectAll}
-                      className="accent-primary"
+                      className="w-5 h-5 accent-primary align-middle"
                     />
                   </th>
                   <Th>{t("userManagement.columnUser")}</Th>
@@ -240,13 +240,13 @@ export default function AdminUserManagement() {
               <tbody>
                 {items === null ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center font-label-sm text-on-surface-variant">
+                    <td colSpan={6} className="py-12 text-center text-on-surface-variant">
                       {t("userManagement.loading")}
                     </td>
                   </tr>
                 ) : items.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center font-label-sm text-on-surface-variant">
+                    <td colSpan={6} className="py-12 text-center text-on-surface-variant">
                       {t("userManagement.noUsers")}
                     </td>
                   </tr>
@@ -268,7 +268,7 @@ export default function AdminUserManagement() {
           </div>
 
           <div className="flex items-center justify-between pt-2">
-            <span className="font-label-sm text-[12px] text-on-surface-variant">
+            <span className="text-sm text-on-surface-variant">
               {t("userManagement.totalCount", {
                 total,
                 from: items ? (page - 1) * PAGE_SIZE + 1 : 0,
@@ -280,20 +280,20 @@ export default function AdminUserManagement() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="p-1.5 rounded-lg border border-outline-variant disabled:opacity-30 hover:bg-surface-container-low transition-colors"
+                className="btn-icon disabled:opacity-30"
               >
-                <span className="material-symbols-outlined text-[18px]">chevron_left</span>
+                <span className="material-symbols-outlined text-[22px]">chevron_left</span>
               </button>
-              <span className="font-label-sm text-[13px] px-2">
+              <span className="font-bold px-2">
                 {page} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="p-1.5 rounded-lg border border-outline-variant disabled:opacity-30 hover:bg-surface-container-low transition-colors"
+                className="btn-icon disabled:opacity-30"
               >
-                <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                <span className="material-symbols-outlined text-[22px]">chevron_right</span>
               </button>
             </div>
           </div>
@@ -314,19 +314,14 @@ export default function AdminUserManagement() {
 }
 
 function Th({ children, className = "" }) {
-  return <th className={`py-2 px-2 font-label-sm text-[11px] text-on-surface-variant uppercase ${className}`}>{children}</th>
+  return <th className={`py-2.5 px-2 text-sm font-bold whitespace-nowrap ${className}`}>{children}</th>
 }
 
-function StatCard({ label, value, icon }) {
+function StatCard({ label, value }) {
   return (
-    <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-card-padding flex items-center justify-between">
-      <div>
-        <span className="font-label-sm text-[12px] text-on-surface-variant">{label}</span>
-        <p className="font-score-display text-2xl font-bold text-on-surface mt-1">{value ?? "-"}</p>
-      </div>
-      <div className="bg-surface-container-low p-2 rounded-full text-primary">
-        <span className="material-symbols-outlined">{icon}</span>
-      </div>
+    <div>
+      <span className="text-on-surface-variant">{label}</span>
+      <p className="font-heading text-[40px] leading-[52px]">{value ?? "-"}</p>
     </div>
   )
 }
@@ -334,35 +329,28 @@ function StatCard({ label, value, icon }) {
 function UserRow({ u, checked, onToggle, onToggleRole, onToggleWithdraw, busy }) {
   const { t, i18n } = useTranslation("admin")
   return (
-    <tr className={`border-b border-outline-variant/10 ${u.is_withdrawn ? "opacity-50" : ""}`}>
+    <tr className={`border-b border-line ${u.is_withdrawn ? "opacity-50" : ""}`}>
       <td className="py-3 pr-2">
-        <input type="checkbox" checked={checked} onChange={onToggle} className="accent-primary" />
+        <input type="checkbox" checked={checked} onChange={onToggle} className="w-5 h-5 accent-primary align-middle" />
       </td>
       <td className="py-3 px-2">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-primary-container/30 flex items-center justify-center text-primary font-bold text-[12px] shrink-0">
-            {u.nickname?.slice(0, 1) ?? "?"}
-          </div>
           <div className="flex flex-col min-w-0">
-            <span className="font-body-md text-[13.5px] font-bold text-on-surface truncate">{u.nickname}</span>
-            {u.email && <span className="font-label-sm text-[11px] text-on-surface-variant truncate">{u.email}</span>}
+            <span className="font-bold">{u.nickname}</span>
+            {u.email && <span className="text-sm text-on-surface-variant">{u.email}</span>}
           </div>
         </div>
       </td>
       <td className="py-3 px-2">
-        <span className="font-label-sm text-[11px] bg-surface-container-low text-on-surface-variant px-2 py-1 rounded-full">
-          {t(`userManagement.sourceLabel.${u.signup_source}`, { defaultValue: u.signup_source })}
-        </span>
-        {u.role === "admin" && (
-          <span className="ml-1 font-label-sm text-[11px] bg-primary/10 text-primary px-2 py-1 rounded-full">{t("userManagement.adminBadge")}</span>
-        )}
+        {t(`userManagement.sourceLabel.${u.signup_source}`, { defaultValue: u.signup_source })}
+        {u.role === "admin" && <span className="ml-1.5 text-sm font-bold text-primary">{t("userManagement.adminBadge")}</span>}
       </td>
-      <td className="py-3 px-2 font-label-sm text-[12px] text-on-surface-variant">
+      <td className="py-3 px-2 text-sm text-on-surface-variant">
         {new Date(u.created_at).toLocaleDateString({ ko: "ko-KR", en: "en-US", zh: "zh-CN" }[i18n.language] ?? "ko-KR")}
       </td>
       <td className="py-3 px-2">
-        <span className={`font-label-sm text-[12px] flex items-center gap-1 ${u.is_withdrawn ? "text-outline" : "text-secondary"}`}>
-          <span className="material-symbols-outlined text-[10px] filled-icon">circle</span>
+        <span className="flex items-center gap-1.5 text-sm font-bold whitespace-nowrap">
+          <span className={`w-3 h-3 rounded-full ${u.is_withdrawn ? "bg-outline-variant" : "bg-semantic-safe"}`} />
           {u.is_withdrawn ? t("userManagement.withdrawn") : t("userManagement.active")}
         </span>
       </td>
@@ -371,7 +359,7 @@ function UserRow({ u, checked, onToggle, onToggleRole, onToggleWithdraw, busy })
           type="button"
           disabled={busy}
           onClick={onToggleRole}
-          className="font-label-sm text-[12px] font-bold text-primary border border-primary/30 rounded-lg px-3 py-1.5 mr-1.5 hover:bg-primary/5 transition-colors disabled:opacity-40"
+          className="btn btn-sm mr-2"
         >
           {u.role === "admin" ? t("userManagement.roleToTourist") : t("userManagement.roleToAdmin")}
         </button>
@@ -379,11 +367,7 @@ function UserRow({ u, checked, onToggle, onToggleRole, onToggleWithdraw, busy })
           type="button"
           disabled={busy}
           onClick={onToggleWithdraw}
-          className={`font-label-sm text-[12px] font-bold border rounded-lg px-3 py-1.5 transition-colors disabled:opacity-40 ${
-            u.is_withdrawn
-              ? "text-secondary border-secondary/30 hover:bg-secondary/5"
-              : "text-error border-error/30 hover:bg-error-container/20"
-          }`}
+          className={`btn btn-sm ${u.is_withdrawn ? "" : "text-error"}`}
         >
           {u.is_withdrawn ? t("userManagement.restoreAction") : t("userManagement.withdraw")}
         </button>
@@ -416,15 +400,15 @@ function AddUserModal({ onClose, onCreated }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-surface-dim/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-surface-container-lowest rounded-xl shadow-xl w-full max-w-[400px] p-card-padding relative flex flex-col gap-4">
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-on-surface-variant hover:text-on-surface">
+    <div className="modal">
+      <div className="bg-surface w-full max-w-[420px] p-8 relative flex flex-col gap-5">
+        <button type="button" onClick={onClose} className="btn-icon absolute top-4 right-4">
           <span className="material-symbols-outlined">close</span>
         </button>
 
         <div>
-          <h2 className="font-headline-lg-mobile text-lg font-bold text-on-surface">{t("userManagement.addModalTitle")}</h2>
-          <p className="font-label-sm text-[12px] text-on-surface-variant mt-1">
+          <h2 className="section-title pr-10">{t("userManagement.addModalTitle")}</h2>
+          <p className="text-[15px] text-on-surface-variant mt-1.5">
             {t("userManagement.addModalSubtitle")}
           </p>
         </div>
@@ -436,7 +420,7 @@ function AddUserModal({ onClose, onCreated }) {
             onChange={(e) => setNickname(e.target.value)}
             required
             placeholder={t("userManagement.nicknamePlaceholder")}
-            className="w-full h-11 px-4 bg-surface-container-low rounded-lg font-body-md text-[13.5px] border border-outline-variant focus:border-primary outline-none transition-colors"
+            className="field"
           />
           <input
             type="text"
@@ -444,7 +428,7 @@ function AddUserModal({ onClose, onCreated }) {
             onChange={(e) => setEmail(e.target.value)}
             required
             placeholder={t("userManagement.idPlaceholder")}
-            className="w-full h-11 px-4 bg-surface-container-low rounded-lg font-body-md text-[13.5px] border border-outline-variant focus:border-primary outline-none transition-colors"
+            className="field"
           />
           <input
             type="password"
@@ -452,7 +436,7 @@ function AddUserModal({ onClose, onCreated }) {
             onChange={(e) => setPassword(e.target.value)}
             required
             placeholder={t("userManagement.passwordPlaceholder")}
-            className="w-full h-11 px-4 bg-surface-container-low rounded-lg font-body-md text-[13.5px] border border-outline-variant focus:border-primary outline-none transition-colors"
+            className="field"
           />
 
           <label className="flex items-center gap-2 cursor-pointer">
@@ -460,17 +444,17 @@ function AddUserModal({ onClose, onCreated }) {
               type="checkbox"
               checked={isAdminAccount}
               onChange={(e) => setIsAdminAccount(e.target.checked)}
-              className="accent-primary"
+              className="w-5 h-5 accent-primary align-middle"
             />
-            <span className="font-body-md text-[13px] text-on-surface">{t("userManagement.grantAdmin")}</span>
+            <span>{t("userManagement.grantAdmin")}</span>
           </label>
 
-          {error && <p className="font-label-sm text-[12px] text-error">{error}</p>}
+          {error && <p className="text-sm text-error">{error}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 bg-primary text-on-primary rounded-lg font-label-sm text-[13px] font-bold hover:bg-primary/90 disabled:opacity-60 transition-colors"
+            className="btn btn-primary w-full"
           >
             {loading ? t("userManagement.creating") : t("userManagement.createAccount")}
           </button>

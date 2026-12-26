@@ -1,11 +1,12 @@
 // Maps a NowGo Score status ("safe" | "caution" | "danger") to the
 // matching Tailwind color token, shared by every screen that renders a
-// score badge, bar, or map marker. Labels are looked up separately via
+// score badge, bar, or map marker. Only dots and bars are colored; text stays
+// dark so it is readable. Labels are looked up separately via
 // t(`status.${key}`) (common.json) so this stays language-agnostic.
 export const STATUS = {
-  safe: { text: "text-semantic-safe", bg: "bg-semantic-safe", trackBg: "bg-semantic-safe/20" },
-  caution: { text: "text-semantic-caution", bg: "bg-semantic-caution", trackBg: "bg-semantic-caution/20" },
-  danger: { text: "text-semantic-danger", bg: "bg-semantic-danger", trackBg: "bg-semantic-danger/20" },
+  safe: { bg: "bg-semantic-safe" },
+  caution: { bg: "bg-semantic-caution" },
+  danger: { bg: "bg-semantic-danger" },
 }
 
 export function scoreToStatus(score) {

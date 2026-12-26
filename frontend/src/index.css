@@ -3,11 +3,73 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+  --font-body: "Noto Sans KR", sans-serif;
+  --font-heading: "Gowun Dodum", "Noto Sans KR", sans-serif;
+}
+
+/* 한글 글꼴에는 중국어 간체가 일부만 있어 글자마다 모양이 섞이므로 기기 글꼴을 쓴다 */
+:root:lang(zh) {
+  --font-body: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-heading: var(--font-body);
+}
+
+/* 중국어는 띄어쓰기가 없어 keep-all이면 줄이 안 바뀐다 */
+:lang(zh) body {
+  word-break: normal;
 }
 
 body {
+  @apply font-sans text-on-surface bg-surface;
   margin: 0;
+  font-synthesis-weight: none; /* 굵기가 하나뿐인 제목 글꼴이 억지로 두꺼워지지 않게 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 여러 화면이 같이 쓰는 모양 */
+@layer components {
+  .page {
+    @apply px-5 pt-7 pb-10 lg:px-16 lg:pt-[52px] lg:pb-20;
+  }
+  .page-title {
+    @apply font-heading font-normal text-[31px] leading-[42px] lg:text-[46px] lg:leading-[60px] tracking-[-0.03em];
+  }
+  .section-title {
+    @apply font-heading font-normal text-[23px] leading-8 lg:text-[27px] lg:leading-[38px] tracking-[-0.02em];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 min-h-[46px] px-5 border border-outline-variant bg-surface text-on-surface text-[15px] font-bold transition-colors hover:bg-surface-container-low disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply bg-primary border-primary text-on-primary hover:bg-primary-dark;
+  }
+  .btn-sm {
+    @apply min-h-9 px-3 text-sm;
+  }
+  .btn-icon {
+    @apply w-10 h-10 flex items-center justify-center shrink-0 text-on-surface transition-colors hover:text-primary;
+  }
+  .tab {
+    @apply inline-flex items-center gap-1.5 h-10 px-3.5 border-b-2 border-transparent text-[15px] text-on-surface-variant whitespace-nowrap shrink-0 transition-colors hover:text-primary;
+  }
+  .tab-on {
+    @apply border-primary text-primary font-bold;
+  }
+  .field {
+    @apply w-full h-12 px-3.5 border border-outline-variant bg-surface text-on-surface text-[15px] outline-none transition-colors placeholder:text-on-surface-variant focus:border-primary;
+  }
+  .link {
+    @apply inline-flex items-center gap-1 text-primary text-[15px] font-bold hover:underline;
+  }
+  .modal {
+    @apply fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#06235c]/55;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #0b6fb8; /* tailwind.config.js `primary` */
+  outline-offset: 2px;
 }
 
 .material-symbols-outlined {
@@ -27,13 +89,6 @@ body {
   scrollbar-width: none;
 }
 
-.glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
 /* ScoreRangeSlider: two overlapping <input type="range"> — only the round
    thumb should catch clicks, the invisible track underneath must pass
    them through to whichever thumb is on top. */
@@ -47,12 +102,11 @@ body {
 .range-thumb::-webkit-slider-thumb {
   -webkit-appearance: none;
   pointer-events: auto;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
-  background: #00328a; /* tailwind.config.js `primary` */
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  background: #ffffff;
+  border: 3px solid #0b6fb8; /* tailwind.config.js `primary` */
   cursor: pointer;
 }
 
@@ -61,11 +115,10 @@ body {
 }
 .range-thumb::-moz-range-thumb {
   pointer-events: auto;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
-  background: #00328a;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  background: #ffffff;
+  border: 3px solid #0b6fb8;
   cursor: pointer;
 }

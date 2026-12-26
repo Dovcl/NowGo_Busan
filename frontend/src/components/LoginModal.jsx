@@ -51,26 +51,20 @@ export default function LoginModal({ open, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-surface-dim/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-surface-container-lowest rounded-xl shadow-xl w-full max-w-[400px] max-h-[90vh] overflow-y-auto relative flex flex-col">
+    <div className="modal">
+      <div className="bg-surface w-full max-w-[420px] max-h-[90vh] overflow-y-auto relative">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-on-surface-variant hover:text-on-surface z-10 transition-colors"
+          className="btn-icon absolute top-4 right-4"
         >
           <span className="material-symbols-outlined">close</span>
         </button>
 
-        <div className="bg-surface-container-low pt-10 pb-6 flex justify-center items-center">
-          <div className="w-16 h-16 bg-surface-container-lowest rounded-full shadow-sm flex items-center justify-center text-primary text-2xl border border-outline-variant/30">
-            <span className="material-symbols-outlined">lock</span>
-          </div>
-        </div>
-
-        <div className="p-8 flex flex-col gap-6">
-          <div className="text-center flex flex-col gap-3">
-            <h2 className="font-headline-lg-mobile text-xl font-bold text-on-surface">{t("loginRequiredTitle")}</h2>
-            <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+        <div className="p-8 flex flex-col gap-5">
+          <div className="pr-10 flex flex-col gap-1.5">
+            <h2 className="section-title">{t("loginRequiredTitle")}</h2>
+            <p className="text-on-surface-variant">
               {t("loginRequiredSubtitle")}
             </p>
           </div>
@@ -78,7 +72,7 @@ export default function LoginModal({ open, onClose }) {
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
             {mode === "signup" && (
               <div className="relative group">
-                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors text-xl">
+                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary transition-colors text-xl">
                   person
                 </span>
                 <input
@@ -87,12 +81,12 @@ export default function LoginModal({ open, onClose }) {
                   onChange={(e) => setNickname(e.target.value)}
                   required
                   placeholder={t("nicknamePlaceholder")}
-                  className="w-full h-12 pl-12 pr-4 bg-surface-container-low rounded-lg font-body-md text-on-surface border border-outline-variant focus:border-primary outline-none transition-colors"
+                  className="field pl-11"
                 />
               </div>
             )}
             <div className="relative group">
-              <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors text-xl">
+              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary transition-colors text-xl">
                 mail
               </span>
               <input
@@ -101,11 +95,11 @@ export default function LoginModal({ open, onClose }) {
                 onChange={(e) => setId(e.target.value)}
                 required
                 placeholder={t("idPlaceholder")}
-                className="w-full h-12 pl-12 pr-4 bg-surface-container-low rounded-lg font-body-md text-on-surface border border-outline-variant focus:border-primary outline-none transition-colors"
+                className="field pl-11"
               />
             </div>
             <div className="relative group">
-              <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors text-xl">
+              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary transition-colors text-xl">
                 lock
               </span>
               <input
@@ -114,23 +108,23 @@ export default function LoginModal({ open, onClose }) {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 placeholder={t("passwordPlaceholder")}
-                className="w-full h-12 pl-12 pr-12 bg-surface-container-low rounded-lg font-body-md text-on-surface border border-outline-variant focus:border-primary outline-none transition-colors"
+                className="field pl-11 pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface-variant transition-colors"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface"
               >
                 <span className="material-symbols-outlined text-xl">{showPassword ? "visibility_off" : "visibility"}</span>
               </button>
             </div>
 
-            {error && <p className="font-label-sm text-label-sm text-error text-left">{error}</p>}
+            {error && <p className="text-sm text-error">{error}</p>}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-12 bg-primary text-on-primary rounded-lg font-headline-lg-mobile transition-colors hover:bg-primary/90 disabled:opacity-60"
+              className="btn btn-primary w-full"
             >
               {loading ? t("processing") : mode === "signup" ? t("signupSubmit") : t("loginSubmit")}
             </button>
@@ -138,23 +132,23 @@ export default function LoginModal({ open, onClose }) {
             <button
               type="button"
               onClick={toggleMode}
-              className="text-[12px] text-on-surface-variant hover:text-primary font-medium transition-colors self-center"
+              className="link text-sm self-center"
             >
               {mode === "signup" ? t("haveAccount") : t("noAccount")}
             </button>
           </form>
 
           <div className="relative flex items-center">
-            <div className="flex-grow h-px bg-outline-variant" />
-            <span className="px-4 font-label-sm text-label-sm text-outline uppercase tracking-widest">{t("easyStart")}</span>
-            <div className="flex-grow h-px bg-outline-variant" />
+            <div className="flex-grow h-px bg-line" />
+            <span className="px-4 text-sm text-on-surface-variant">{t("easyStart")}</span>
+            <div className="flex-grow h-px bg-line" />
           </div>
 
           <div className="flex flex-col gap-3">
             <button
               type="button"
               onClick={goToKakaoLogin}
-              className="w-full bg-[#FEE500] hover:bg-[#FDD800] text-black font-bold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors"
+              className="btn w-full bg-[#fee500] border-[#fee500] hover:bg-[#fdd800]"
             >
               <span className="material-symbols-outlined filled-icon text-xl">chat_bubble</span>
               {t("kakaoLogin")}
@@ -162,7 +156,7 @@ export default function LoginModal({ open, onClose }) {
             <button
               type="button"
               onClick={goToGoogleLogin}
-              className="w-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-bold py-3 px-4 rounded-lg border border-outline-variant flex items-center justify-center gap-2 transition-colors"
+              className="btn w-full"
             >
               <GoogleIcon />
               {t("googleLogin")}
@@ -172,7 +166,7 @@ export default function LoginModal({ open, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="text-[13px] text-on-surface-variant hover:text-on-surface font-medium transition-colors self-center"
+            className="text-sm text-on-surface-variant hover:text-primary self-center"
           >
             {t("later")}
           </button>

@@ -28,15 +28,14 @@ const DISTRICTS = [
 
 // s_traffic(0~1, 높을수록 원활) → "혼잡 지수"(0~100, 높을수록 혼잡)로 뒤집어 표시.
 // 인구수가 아니라 도로 원활도 기반 지수라는 걸 문구로 항상 같이 알려준다.
-// Tailwind는 빌드 시 소스에 리터럴로 등장하는 클래스명만 인식한다 — 런타임에
-// `border-${tone}`처럼 조합하면 프로덕션 빌드에서 스타일이 통째로 빠지므로,
-// 색상별로 필요한 클래스 전부를 미리 문자열로 박아둔다(status.js의 STATUS와 동일 패턴).
+// Tailwind는 소스에 리터럴로 등장하는 클래스명만 인식해서 색 클래스를 통째로 적어둔다
+// (status.js의 STATUS와 동일 패턴). 색은 점·막대에만 쓰고 글자는 항상 진한 색.
 // label/adjective는 t(`trafficTier.label.${key}`)/t(`trafficTier.adjective.${key}`)로 조회.
 const TRAFFIC_TIERS = [
-  { max: 30, key: "light", text: "text-chart-2", bg: "bg-chart-2", bgSoft: "bg-chart-2/20", border: "border-chart-2" },
-  { max: 60, key: "moderate", text: "text-chart-3", bg: "bg-chart-3", bgSoft: "bg-chart-3/20", border: "border-chart-3" },
-  { max: 80, key: "busy", text: "text-chart-4", bg: "bg-chart-4", bgSoft: "bg-chart-4/20", border: "border-chart-4" },
-  { max: 100, key: "veryBusy", text: "text-error", bg: "bg-error", bgSoft: "bg-error/20", border: "border-error" },
+  { max: 30, key: "light", bg: "bg-semantic-safe" },
+  { max: 60, key: "moderate", bg: "bg-semantic-caution" },
+  { max: 80, key: "busy", bg: "bg-traffic-busy" },
+  { max: 100, key: "veryBusy", bg: "bg-semantic-danger" },
 ]
 
 function congestionOf(env) {
@@ -114,68 +113,59 @@ export default function BusanBumbim() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="px-4 md:px-container-margin py-4 md:py-8 pb-24 md:pb-8 max-w-[1440px] mx-auto w-full flex gap-gutter flex-col md:flex-row">
+      <div className="page flex flex-col lg:flex-row gap-6 lg:gap-9">
         {/* 지역 선택 — 모바일은 16개 구·군 세로 목록이 본문 위를 다 차지해버려서 드롭다운으로,
-            데스크톱은 옆 사이드바 공간이 충분해서 기존 목록 그대로. */}
-        <aside className="w-full md:w-56 flex-shrink-0">
-          <div className="bg-surface-container-lowest rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/20 p-4">
-            <h2 className="font-label-sm text-label-sm text-on-surface-variant font-bold mb-3 px-2">{t("districtSelectTitle")}</h2>
-            <select
-              value={districtCode}
-              onChange={(e) => setDistrictCode(Number(e.target.value))}
-              className="md:hidden w-full border border-outline-variant rounded-lg px-3 py-2.5 font-body-md text-body-md bg-surface-container-lowest text-on-surface"
-            >
-              {DISTRICTS.map((d) => (
-                <option key={d.code} value={d.code}>
+            데스크톱은 옆 공간이 충분해서 목록 그대로. */}
+        <aside className="w-full lg:w-[132px] shrink-0">
+          <h2 className="font-bold mb-2.5">{t("districtSelectTitle")}</h2>
+          <select value={districtCode} onChange={(e) => setDistrictCode(Number(e.target.value))} className="lg:hidden field">
+            {DISTRICTS.map((d) => (
+              <option key={d.code} value={d.code}>
+                {t(`districts.${d.code}`)}
+              </option>
+            ))}
+          </select>
+          <ul className="hidden lg:block">
+            {DISTRICTS.map((d) => (
+              <li key={d.code}>
+                <button
+                  type="button"
+                  onClick={() => setDistrictCode(d.code)}
+                  className={`w-full text-left px-2.5 py-1.5 transition-colors ${
+                    d.code === districtCode ? "bg-primary text-on-primary font-bold" : "hover:text-primary"
+                  }`}
+                >
                   {t(`districts.${d.code}`)}
-                </option>
-              ))}
-            </select>
-            <ul className="hidden md:block space-y-1 text-sm max-h-[70vh] overflow-y-auto">
-              {DISTRICTS.map((d) => (
-                <li key={d.code}>
-                  <button
-                    type="button"
-                    onClick={() => setDistrictCode(d.code)}
-                    className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${
-                      d.code === districtCode
-                        ? "bg-primary text-on-primary font-bold"
-                        : "text-on-surface-variant hover:bg-surface-container"
-                    }`}
-                  >
-                    {t(`districts.${d.code}`)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="font-label-sm text-[10px] text-outline-variant px-2 mt-3">
-              {t("sidebarNoteLine1")}
-              <br />
-              {t("sidebarNoteLine2")}
-              <br />
-              {t("sidebarNoteLine3")}
-            </p>
-          </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[13px] text-on-surface-variant">
+            {t("sidebarNoteLine1")}
+            <br />
+            {t("sidebarNoteLine2")}
+            <br />
+            {t("sidebarNoteLine3")}
+          </p>
         </aside>
 
         {/* 메인 콘텐츠 */}
-        <div className="flex-1 flex flex-col gap-4 min-w-0">
+        <div className="flex-1 min-w-0 flex flex-col gap-6">
           <DemoModeBanner demoMode={demoMode} onToggle={() => setDemoMode((v) => !v)} />
 
           {loadError ? (
-            <div className="bg-surface-container-lowest rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-error/30 p-6 flex flex-col items-center gap-2 text-center">
-              <span className="material-symbols-outlined text-error text-3xl">cloud_off</span>
-              <p className="font-body-md text-on-surface font-bold">{t("backendErrorTitle")}</p>
-              <p className="font-label-sm text-xs text-outline">{t("backendErrorBody")}</p>
+            <div className="p-6 bg-surface-container-low">
+              <p className="font-bold">{t("backendErrorTitle")}</p>
+              <p className="mt-1 text-sm text-on-surface-variant">{t("backendErrorBody")}</p>
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 flex flex-col gap-4">
+              <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-9">
+                <div className="min-w-0 flex flex-col gap-9">
                   <FocalCard spot={focalSpot} district={district} congestion={congestion} tier={tier} traffic={traffic} loading={loadingSpots} />
                   <HistoryCard focalSpot={focalSpot} demoMode={demoMode} />
                 </div>
-                <div className="lg:col-span-1 flex flex-col gap-4">
+                <div className="min-w-0 flex flex-col gap-7">
                   <MapPanel spots={spots} spotEnvs={spotEnvs} focalSpot={focalSpot} onSelect={setFocalSpotId} />
                   <ChoiceList spots={spots} spotEnvs={spotEnvs} focalSpotId={focalSpot?.id} onSelect={setFocalSpotId} />
                 </div>
@@ -193,58 +183,40 @@ export default function BusanBumbim() {
 function FocalCard({ spot, district, congestion, tier, traffic, loading }) {
   const { t } = useTranslation("bumbim")
   if (loading || !spot) {
-    return (
-      <div className="bg-surface-container-lowest rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/20 p-6 flex items-center justify-center h-64">
-        <span className="font-body-md text-outline">{t("loading")}</span>
-      </div>
-    )
+    return <p className="flex items-center justify-center h-64 text-on-surface-variant">{t("loading")}</p>
   }
 
   const isDistrictFallback = traffic?.status === "district_fallback"
 
   return (
-    <div className="bg-surface-container-lowest rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/20 p-6 flex flex-col md:flex-row gap-8 items-center">
-      <div className="flex-1 w-full">
-        <h1 className="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface mb-1">
-          {tier ? (
-            <>
-              {t("focalTitlePrefix", { name: spot.name })}
-              <span className={tier.text}>{t(`trafficTier.adjective.${tier.key}`)}</span>
-              {t("focalTitleSuffix")}
-            </>
-          ) : (
-            t("focalTitleCollecting", { name: spot.name })
-          )}
-        </h1>
-        <p className="font-label-sm text-label-sm text-outline mb-4">
-          {t("recentHourBasis", { district: district ? t(`districts.${district.code}`) : "" })}
-          {isDistrictFallback && t("districtFallbackNote")}
-        </p>
-        {traffic?.nearbyEvent && (
-          <div className="flex items-center gap-1 text-xs text-primary font-bold mb-4">
-            <span className="material-symbols-outlined text-[16px]">celebration</span>
-            {t("nearbyEvent", { event: traffic.nearbyEvent })}
+    <div>
+      <h1 className="font-heading text-[27px] leading-9 lg:text-[32px] lg:leading-[44px] tracking-[-0.02em]">
+        {tier
+          ? `${t("focalTitlePrefix", { name: spot.name })}${t(`trafficTier.adjective.${tier.key}`)}${t("focalTitleSuffix")}`
+          : t("focalTitleCollecting", { name: spot.name })}
+      </h1>
+      <p className="mt-1 text-sm text-on-surface-variant">
+        {t("recentHourBasis", { district: district ? t(`districts.${district.code}`) : "" })}
+        {isDistrictFallback && t("districtFallbackNote")}
+      </p>
+      {traffic?.nearbyEvent && <p className="mt-1 text-sm font-bold text-primary">{t("nearbyEvent", { event: traffic.nearbyEvent })}</p>}
+
+      <div className="mt-5 grid sm:grid-cols-[4fr_5fr] gap-x-9 gap-y-5">
+        {congestion != null ? (
+          <CongestionIndex congestion={congestion} tier={tier} />
+        ) : (
+          <p className="sm:col-span-2 py-8 text-on-surface-variant">{t("noRoadData")}</p>
+        )}
+
+        {!isDistrictFallback && congestion != null && (
+          <div>
+            <InfoRow label={t("infoCard.slowerThanUsual")} sub={t("infoCard.vsBaseline")} value={`+${congestion}%`} />
+            <InfoRow label={t("infoCard.currentSpeed")} sub={t("infoCard.nearbyRoadAvg")} value={fmtSpeed(traffic?.currentSpeed)} />
+            <InfoRow label={t("infoCard.usualSpeed")} sub={t("infoCard.dowHourBaseline")} value={fmtSpeed(traffic?.baselineSpeed)} />
+            <InfoRow label={t("infoCard.congestedSection")} sub={t("infoCard.lowestSpeedLink")} value={traffic?.congestedRoadName ?? t("infoCard.noInfo")} />
           </div>
         )}
-
-        {congestion != null ? (
-          <>
-            <Gauge congestion={congestion} tier={tier} />
-            <p className="font-label-sm text-xs text-outline text-center mt-2">{t("gaugeNote")}</p>
-          </>
-        ) : (
-          <p className="font-body-md text-body-md text-outline py-8 text-center">{t("noRoadData")}</p>
-        )}
       </div>
-
-      {!isDistrictFallback && congestion != null && (
-        <div className="grid grid-cols-2 gap-3 flex-1 w-full">
-          <InfoCard icon="trending_down" iconClass={tier?.text} label={t("infoCard.slowerThanUsual")} value={`+${congestion}%`} valueClass={tier?.text} sub={t("infoCard.vsBaseline")} />
-          <InfoCard icon="speed" iconClass="text-primary" label={t("infoCard.currentSpeed")} value={fmtSpeed(traffic?.currentSpeed)} sub={t("infoCard.nearbyRoadAvg")} />
-          <InfoCard icon="schedule" iconClass="text-outline" label={t("infoCard.usualSpeed")} value={fmtSpeed(traffic?.baselineSpeed)} sub={t("infoCard.dowHourBaseline")} />
-          <InfoCard icon="traffic" iconClass="text-chart-4" label={t("infoCard.congestedSection")} value={traffic?.congestedRoadName ?? t("infoCard.noInfo")} valueClass="text-primary" sub={t("infoCard.lowestSpeedLink")} small />
-        </div>
-      )}
     </div>
   )
 }
@@ -253,44 +225,47 @@ function fmtSpeed(v) {
   return v != null ? `${v.toFixed(1)}km/h` : "-"
 }
 
-function Gauge({ congestion, tier }) {
+// 혼잡 단계: 색 점 + 이름
+function TierLabel({ tier }) {
   const { t } = useTranslation("bumbim")
-  const circumference = 283
-  const offset = circumference - (circumference * congestion) / 100
   return (
-    <div className="relative w-48 h-24 mx-auto overflow-hidden">
-      <svg className="w-full h-full" viewBox="0 0 200 100">
-        <path d="M 10 100 A 90 90 0 0 1 190 100" fill="none" stroke="#E5E7EB" strokeLinecap="round" strokeWidth="16" />
-        <path
-          d="M 10 100 A 90 90 0 0 1 190 100"
-          fill="none"
-          className={tier?.text}
-          stroke="currentColor"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          strokeWidth="16"
-        />
-      </svg>
-      <div className="absolute bottom-0 left-0 w-full text-center">
-        <div className={`font-bold text-xl mb-1 ${tier?.text}`}>{tier ? t(`trafficTier.label.${tier.key}`) : null}</div>
-        <div className="text-on-surface flex items-baseline justify-center gap-1">
-          <span className="text-sm text-outline">{t("indexLabel")}</span>
-          <span className="font-score-display text-3xl font-bold">{congestion}</span>
-          <span className="text-sm text-outline">/100</span>
-        </div>
+    <span className="flex items-center gap-1.5 text-sm font-bold whitespace-nowrap">
+      <span className={`w-3 h-3 rounded-full shrink-0 ${tier.bg}`} />
+      {t(`trafficTier.label.${tier.key}`)}
+    </span>
+  )
+}
+
+function CongestionIndex({ congestion, tier }) {
+  const { t } = useTranslation("bumbim")
+  return (
+    <div>
+      <p className="text-sm text-on-surface-variant">{t("indexLabel")}</p>
+      <div className="flex items-end gap-4">
+        <p>
+          <span className="font-heading text-[72px] leading-[76px]">{congestion}</span>
+          <span className="ml-1.5 text-on-surface-variant">/ 100</span>
+        </p>
+        <span className="pb-2">
+          <TierLabel tier={tier} />
+        </span>
       </div>
+      <div className="h-1 mt-2 bg-surface-container">
+        <div className={`h-full ${tier.bg}`} style={{ width: `${congestion}%` }} />
+      </div>
+      <p className="mt-2 text-sm text-on-surface-variant">{t("gaugeNote")}</p>
     </div>
   )
 }
 
-function InfoCard({ icon, iconClass, label, value, valueClass = "text-on-surface", sub, small }) {
+function InfoRow({ label, sub, value }) {
   return (
-    <div className="border border-outline-variant/30 rounded-xl p-3 flex flex-col items-center justify-center text-center">
-      <span className={`material-symbols-outlined mb-1 ${iconClass}`}>{icon}</span>
-      <div className="font-label-sm text-xs font-bold text-on-surface mb-1">{label}</div>
-      <div className={`font-bold ${small ? "text-sm" : "text-lg"} ${valueClass}`}>{value}</div>
-      <div className="font-label-sm text-[10px] text-outline">{sub}</div>
+    <div className="flex justify-between items-center gap-4 py-2 border-b border-line">
+      <span>
+        {label}
+        <span className="block text-[13px] leading-5 text-on-surface-variant">{sub}</span>
+      </span>
+      <span className="font-bold text-right">{value}</span>
     </div>
   )
 }
@@ -298,19 +273,12 @@ function InfoCard({ icon, iconClass, label, value, valueClass = "text-on-surface
 function DemoModeBanner({ demoMode, onToggle }) {
   const { t } = useTranslation("bumbim")
   return (
-    <div
-      className={`rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm ${
-        demoMode ? "bg-tertiary-fixed/30 border-tertiary" : "bg-surface-container-lowest border-outline-variant/20"
-      }`}
-    >
-      <div className="flex items-center gap-2">
-        <span className="material-symbols-outlined text-lg">{demoMode ? "science" : "verified"}</span>
-        <span className="font-bold text-on-surface">{demoMode ? t("demoBanner.viewingDemoData") : t("demoBanner.realData")}</span>
-        {demoMode && (
-          <span className="font-label-sm text-xs text-on-surface-variant">{t("demoBanner.demoNote")}</span>
-        )}
-      </div>
-      <button type="button" onClick={onToggle} className="font-label-sm text-xs font-bold text-primary underline">
+    <div className={`flex flex-wrap items-center justify-between gap-x-5 gap-y-1 pb-3 border-b border-line ${demoMode ? "bg-surface-container-low px-4 pt-3" : ""}`}>
+      <p>
+        <b>{demoMode ? t("demoBanner.viewingDemoData") : t("demoBanner.realData")}</b>
+        {demoMode && <span className="ml-2 text-sm text-on-surface-variant">{t("demoBanner.demoNote")}</span>}
+      </p>
+      <button type="button" onClick={onToggle} className="link">
         {demoMode ? t("demoBanner.viewRealData") : t("demoBanner.viewDemoData")}
       </button>
     </div>
@@ -341,22 +309,70 @@ function HistoryCard({ focalSpot, demoMode }) {
   const showReal = !demoMode && hasEnoughRealHistory(realHistory)
 
   return (
-    <div className="bg-surface-container-lowest rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/20 p-6">
-      <h3 className="font-body-md text-on-surface font-bold mb-1">{t("historyTitle")}</h3>
+    <div>
+      <h2 className="section-title mb-4">{t("historyTitle")}</h2>
       {demoCurve ? (
         <HistoryChart curve={demoCurve} />
       ) : showReal ? (
         <RealHistoryChart hours={realHistory} />
       ) : (
-        <div className="flex flex-col items-center justify-center gap-2 h-40 border border-dashed border-outline-variant rounded-lg text-outline">
-          <span className="material-symbols-outlined text-2xl">hourglass_top</span>
-          <p className="font-label-sm text-xs text-center px-6">{t("collectingHistory")}</p>
-        </div>
+        <p className="px-6 py-10 bg-surface-container-low text-[15px]">{t("collectingHistory")}</p>
       )}
-      <p className="font-label-sm text-[10px] text-outline mt-2">
+      <p className="mt-2 text-sm text-on-surface-variant">
         {t("historyFooter", { demoSuffix: demoCurve ? t("demoSuffix") : "" })}
       </p>
     </div>
+  )
+}
+
+// 두 그래프가 같이 쓰는 틀: 눈금·지금 시각·범례. 선은 0~100 좌표의 svg로 늘여 그리고,
+// 글자는 찌그러지지 않게 HTML로 따로 얹는다.
+function ChartFrame({ lastHour, yTicks, solidLegend, dashedLegend, children }) {
+  const { t } = useTranslation("bumbim")
+  const nowX = (new Date().getHours() / lastHour) * 100
+  const top = yTicks[yTicks.length - 1]
+  return (
+    <div>
+      <div className="relative h-[190px] ml-8 mr-3 mt-8 mb-8 text-[13px] text-on-surface-variant">
+        {yTicks.map((v) => (
+          <div key={v} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${(v / top) * 100}%` }}>
+            <span className="absolute right-full mr-2 -translate-y-1/2 whitespace-nowrap">{v}</span>
+          </div>
+        ))}
+        {[0, 6, 12, 18, lastHour].map((h) => (
+          <span key={h} className="absolute top-full mt-1.5 -translate-x-1/2 whitespace-nowrap" style={{ left: `${(h / lastHour) * 100}%` }}>
+            {t("hourSuffix", { hour: h })}
+          </span>
+        ))}
+        <div className="absolute inset-y-0 border-l border-on-surface-variant" style={{ left: `${nowX}%` }}>
+          <span className="absolute bottom-full -translate-x-1/2 whitespace-nowrap font-bold text-on-surface">{t("nowLabel")}</span>
+        </div>
+        <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+          {children}
+        </svg>
+      </div>
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <span className="flex items-center gap-2">
+          <span className="w-5 border-t-[3px] border-primary" /> {solidLegend}
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="w-5 border-t-2 border-dashed border-on-surface-variant" /> {dashedLegend}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function ChartLine({ points, dashed }) {
+  return (
+    <polyline
+      fill="none"
+      points={points}
+      vectorEffect="non-scaling-stroke"
+      className={dashed ? "stroke-on-surface-variant" : "stroke-primary"}
+      strokeWidth={dashed ? 2 : 3}
+      strokeDasharray={dashed ? "5 4" : undefined}
+    />
   )
 }
 
@@ -367,13 +383,9 @@ function HistoryCard({ focalSpot, demoMode }) {
 function RealHistoryChart({ hours }) {
   const { t } = useTranslation("bumbim")
   const speeds = hours.flatMap((h) => [h.currentSpeed, h.baselineSpeed]).filter((v) => v != null)
-  const maxSpeed = Math.max(...speeds, 10)
-  const x = (h) => 40 + (h / 23) * 760
-  const y = (v) => 180 - (v / maxSpeed) * 160
-  const nowHour = new Date().getHours()
-  // "지금" 라벨(너비 36)이 viewBox(0~800) 밖으로 안 튀어나가게 중심 x를 clamp —
-  // nowHour가 23시에 가까우면 라벨이 오른쪽 경계를 넘어가 잘려 보이던 버그.
-  const chipX = Math.min(Math.max(x(nowHour), 18), 782)
+  const maxSpeed = Math.ceil(Math.max(...speeds, 10) / 10) * 10
+  const x = (h) => (h / 23) * 100
+  const y = (v) => 100 - (v / maxSpeed) * 100
 
   function segmentsFor(key) {
     const segments = []
@@ -392,87 +404,31 @@ function RealHistoryChart({ hours }) {
   }
 
   return (
-    <div className="relative w-full">
-      <svg className="block w-full h-[200px] text-outline-variant" viewBox="0 0 800 200" preserveAspectRatio="none">
-        {[0, 0.25, 0.5, 0.75].map((f) => (
-          <line key={f} x1="40" x2="800" y1={y(maxSpeed * f)} y2={y(maxSpeed * f)} stroke="currentColor" strokeDasharray="4" strokeWidth="1" />
-        ))}
-        <line x1="40" x2="800" y1={y(0)} y2={y(0)} stroke="currentColor" strokeWidth="1" />
-        {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-          <text key={f} className="text-xs fill-outline" textAnchor="end" x="30" y={y(maxSpeed * f) + 4}>
-            {Math.round(maxSpeed * f)}
-          </text>
-        ))}
-        {[0, 3, 6, 9, 12, 15, 18, 21, 23].map((h) => (
-          <text key={h} className="text-xs fill-outline" textAnchor="middle" x={x(h)} y="195">
-            {t("hourSuffix", { hour: h })}
-          </text>
-        ))}
-        {segmentsFor("baselineSpeed").map((seg, i) => (
-          <polyline key={`b${i}`} fill="none" points={seg.join(" ")} stroke="#8B5CF6" strokeDasharray="6 4" strokeWidth="2" />
-        ))}
-        {segmentsFor("currentSpeed").map((seg, i) => (
-          <polyline key={`a${i}`} fill="none" points={seg.join(" ")} className="text-primary" stroke="currentColor" strokeWidth="2" />
-        ))}
-        <line x1={x(nowHour)} x2={x(nowHour)} y1="20" y2="180" stroke="#434653" strokeDasharray="2" strokeWidth="1" />
-        <rect fill="#273143" height="20" rx="4" width="36" x={chipX - 18} y="0" />
-        <text className="text-[10px] fill-white" textAnchor="middle" x={chipX} y="14">
-          {t("nowLabel")}
-        </text>
-      </svg>
-      <div className="flex items-center gap-4 mt-1 text-xs text-on-surface-variant">
-        <span className="flex items-center gap-1">
-          <span className="w-4 h-0.5 bg-primary inline-block" /> {t("actualSpeedLegend")}
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-4 h-0.5 border-b-2 border-dashed border-[#8B5CF6] inline-block" /> {t("baselineSpeedLegend")}
-        </span>
-      </div>
-    </div>
+    <ChartFrame
+      lastHour={23}
+      yTicks={[0, 0.25, 0.5, 0.75, 1].map((f) => maxSpeed * f)}
+      solidLegend={t("actualSpeedLegend")}
+      dashedLegend={t("baselineSpeedLegend")}
+    >
+      {segmentsFor("baselineSpeed").map((seg, i) => (
+        <ChartLine key={`b${i}`} points={seg.join(" ")} dashed />
+      ))}
+      {segmentsFor("currentSpeed").map((seg, i) => (
+        <ChartLine key={`a${i}`} points={seg.join(" ")} />
+      ))}
+    </ChartFrame>
   )
 }
 
 function HistoryChart({ curve }) {
   const { t } = useTranslation("bumbim")
-  const x = (h) => 40 + (h / 24) * 760
-  const y = (v) => 180 - (v / 100) * 160
-  const toPoints = (values) => curve.hours.map((h, i) => `${x(h)},${y(values[i])}`).join(" ")
-  const nowHour = new Date().getHours()
+  const toPoints = (values) => curve.hours.map((h, i) => `${(h / 24) * 100},${100 - values[i]}`).join(" ")
 
   return (
-    <div className="relative w-full">
-      <svg className="block w-full h-[200px] text-outline-variant" viewBox="0 0 800 200" preserveAspectRatio="none">
-        {[0, 25, 50, 75].map((v) => (
-          <line key={v} x1="40" x2="800" y1={y(v)} y2={y(v)} stroke="currentColor" strokeDasharray="4" strokeWidth="1" />
-        ))}
-        <line x1="40" x2="800" y1={y(0)} y2={y(0)} stroke="currentColor" strokeWidth="1" />
-        {[0, 25, 50, 75, 100].map((v) => (
-          <text key={v} className="text-xs fill-outline" textAnchor="end" x="30" y={y(v) + 4}>
-            {v}
-          </text>
-        ))}
-        {[0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => (
-          <text key={h} className="text-xs fill-outline" textAnchor="middle" x={x(h)} y="195">
-            {t("hourSuffix", { hour: h })}
-          </text>
-        ))}
-        <polyline fill="none" points={toPoints(curve.baseline)} stroke="#8B5CF6" strokeDasharray="6 4" strokeWidth="2" />
-        <polyline fill="none" points={toPoints(curve.actual)} className="text-primary" stroke="currentColor" strokeWidth="2" />
-        <line x1={x(nowHour)} x2={x(nowHour)} y1="20" y2="180" stroke="#434653" strokeDasharray="2" strokeWidth="1" />
-        <rect fill="#273143" height="20" rx="4" width="36" x={x(nowHour) - 18} y="0" />
-        <text className="text-[10px] fill-white" textAnchor="middle" x={x(nowHour)} y="14">
-          {t("nowLabel")}
-        </text>
-      </svg>
-      <div className="flex items-center gap-4 mt-1 text-xs text-on-surface-variant">
-        <span className="flex items-center gap-1">
-          <span className="w-4 h-0.5 bg-primary inline-block" /> {t("actualDemoLegend")}
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-4 h-0.5 border-b-2 border-dashed border-[#8B5CF6] inline-block" /> {t("baselineDemoLegend")}
-        </span>
-      </div>
-    </div>
+    <ChartFrame lastHour={24} yTicks={[0, 25, 50, 75, 100]} solidLegend={t("actualDemoLegend")} dashedLegend={t("baselineDemoLegend")}>
+      <ChartLine points={toPoints(curve.baseline)} dashed />
+      <ChartLine points={toPoints(curve.actual)} />
+    </ChartFrame>
   )
 }
 
@@ -515,16 +471,10 @@ function MapPanel({ spots, spotEnvs, focalSpot, onSelect }) {
     withCoords.forEach((s) => {
       const tier = trafficTier(congestionOf(spotEnvs[s.id]))
       const isFocal = s.id === focalSpot?.id
-      const size = isFocal ? 56 : 40
-
       const content = document.createElement("div")
-      content.className = `${tier.bg} rounded-full text-white font-bold text-center flex items-center justify-center shadow-lg border-2 border-white cursor-pointer hover:scale-105 transition-transform ${
-        isFocal ? "ring-4 ring-primary" : ""
+      content.className = `${tier.bg} rounded-full border-2 border-white cursor-pointer hover:scale-110 transition-transform ${
+        isFocal ? "w-8 h-8 ring-2 ring-primary" : "w-5 h-5"
       }`
-      content.style.width = `${size}px`
-      content.style.height = `${size}px`
-      content.style.fontSize = "10px"
-      content.textContent = s.name.length > 5 ? `${s.name.slice(0, 4)}…` : s.name
       content.title = `${s.name} · ${t(`trafficTier.label.${tier.key}`)}`
       content.addEventListener("click", () => onSelect(s.id))
 
@@ -537,23 +487,18 @@ function MapPanel({ spots, spotEnvs, focalSpot, onSelect }) {
   }, [kakao, withCoords, spotEnvs, focalSpot, onSelect, t])
 
   return (
-    <div className="bg-surface-container-lowest rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/20 p-4 relative h-64 overflow-hidden">
-      <div ref={containerRef} className="absolute inset-0" />
-      {error && (
-        <div className="absolute inset-0 flex items-center justify-center text-outline font-label-sm text-xs text-center px-6 bg-surface-container-low">
-          {error}
-        </div>
-      )}
-      {!error && withCoords.length === 0 && (
-        <div className="absolute inset-0 flex items-center justify-center text-outline font-label-sm text-xs bg-surface-container-low/80">
-          {t("noMapData")}
-        </div>
-      )}
-      <div className="absolute bottom-2 left-2 right-2 bg-white/90 backdrop-blur rounded-lg p-2 flex flex-wrap justify-between gap-1 items-center text-[9px] border border-outline-variant shadow-sm">
+    <div>
+      <div className="relative h-[226px] overflow-hidden bg-surface-container">
+        <div ref={containerRef} className="absolute inset-0" />
+        {(error || withCoords.length === 0) && (
+          <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-on-surface-variant bg-surface-container">
+            {error || t("noMapData")}
+          </p>
+        )}
+      </div>
+      <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
         {TRAFFIC_TIERS.map((tier) => (
-          <div key={tier.key} className="flex items-center gap-1">
-            <div className={`w-2 h-2 rounded-full ${tier.bg}`} /> {t(`trafficTier.label.${tier.key}`)}
-          </div>
+          <TierLabel key={tier.key} tier={tier} />
         ))}
       </div>
     </div>
@@ -567,33 +512,27 @@ function ChoiceList({ spots, spotEnvs, focalSpotId, onSelect }) {
     .sort((a, b) => (b.congestion ?? -1) - (a.congestion ?? -1))
 
   return (
-    <div className="bg-surface-container-lowest rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/20 p-4 flex-1">
-      <h3 className="font-label-sm text-label-sm text-on-surface-variant font-bold mb-2">{t("choiceListTitle")}</h3>
-      <ul className="flex flex-col divide-y divide-outline-variant/20">
+    <div>
+      <h2 className="section-title mb-1.5">{t("choiceListTitle")}</h2>
+      <ul>
         {rows.map(({ spot, congestion }) => {
           const tier = trafficTier(congestion)
           return (
-            <li key={spot.id}>
+            <li key={spot.id} className="border-b border-line">
               <button
                 type="button"
                 onClick={() => onSelect(spot.id)}
-                className={`w-full flex items-center justify-between gap-2 py-2 text-left ${
-                  spot.id === focalSpotId ? "font-bold text-primary" : "text-on-surface"
+                className={`w-full flex items-center justify-between gap-3 py-2.5 text-left hover:text-primary transition-colors ${
+                  spot.id === focalSpotId ? "font-bold text-primary" : ""
                 }`}
               >
-                <span className="text-sm truncate">{spot.name}</span>
-                {tier ? (
-                  <span className={`font-label-sm text-[10px] font-bold px-2 py-0.5 rounded-full ${tier.text} bg-surface-container`}>
-                    {t(`trafficTier.label.${tier.key}`)}
-                  </span>
-                ) : (
-                  <span className="font-label-sm text-[10px] text-outline">{t("collecting")}</span>
-                )}
+                <span className="truncate">{spot.name}</span>
+                {tier ? <TierLabel tier={tier} /> : <span className="text-sm text-on-surface-variant whitespace-nowrap">{t("collecting")}</span>}
               </button>
             </li>
           )
         })}
-        {rows.length === 0 && <li className="font-label-sm text-xs text-outline py-2">{t("loadingDistrictSpots")}</li>}
+        {rows.length === 0 && <li className="py-2 text-sm text-on-surface-variant">{t("loadingDistrictSpots")}</li>}
       </ul>
     </div>
   )
@@ -612,35 +551,23 @@ function RecommendationCards({ spots, spotEnvs, onSelect }) {
   const worst = withData[withData.length - 1]
   const mid = withData[Math.floor(withData.length / 2)]
   const picks = [
-    { ...best, badgeKey: "goodNow", icon: "thumb_up" },
-    ...(mid !== best && mid !== worst ? [{ ...mid, badgeKey: "moderate", icon: "directions_car" }] : []),
-    { ...worst, badgeKey: "avoidPeak", icon: "warning" },
+    { ...best, badgeKey: "goodNow" },
+    ...(mid !== best && mid !== worst ? [{ ...mid, badgeKey: "moderate" }] : []),
+    { ...worst, badgeKey: "avoidPeak" },
   ]
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      {picks.map(({ spot, congestion, badgeKey, icon }) => {
-        const tier = trafficTier(congestion)
-        return (
-          <button
-            key={spot.id}
-            type="button"
-            onClick={() => onSelect(spot.id)}
-            className={`bg-surface-container-lowest border ${tier.border} rounded-xl p-4 flex items-center justify-between text-left hover:shadow-md transition-shadow`}
-          >
-            <div>
-              <div className={`flex items-center gap-1 ${tier.text} text-sm font-bold mb-1`}>
-                {t(`badge.${badgeKey}`)} <span className="material-symbols-outlined text-[16px]">{icon}</span>
-              </div>
-              <h4 className="text-lg font-bold text-on-surface mb-1">{spot.name}</h4>
-              <div className="text-xs text-outline">{t(`trafficTier.label.${tier.key}`)} · {t("congestionIndexValue", { value: congestion })}</div>
-            </div>
-            <div className={`w-12 h-12 rounded-full ${tier.bgSoft} flex items-center justify-center`}>
-              <span className={`material-symbols-outlined ${tier.text}`}>{icon}</span>
-            </div>
-          </button>
-        )
-      })}
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-3">
+      {picks.map(({ spot, congestion, badgeKey }) => (
+        <button key={spot.id} type="button" onClick={() => onSelect(spot.id)} className="group border-t-[3px] border-primary pt-3 text-left">
+          <span className="block font-bold text-primary">{t(`badge.${badgeKey}`)}</span>
+          <span className="block text-lg font-bold group-hover:text-primary transition-colors">{spot.name}</span>
+          <span className="flex items-center gap-2 text-sm text-on-surface-variant">
+            <TierLabel tier={trafficTier(congestion)} />
+            {t("congestionIndexValue", { value: congestion })}
+          </span>
+        </button>
+      ))}
     </div>
   )
 }

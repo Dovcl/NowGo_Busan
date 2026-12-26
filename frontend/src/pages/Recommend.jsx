@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
+import Photo from "../components/Photo"
 import EventCalendarModal from "../components/EventCalendarModal"
 import EventDetailModal from "../components/EventDetailModal"
 import { useAuth } from "../context/AuthContext"
@@ -101,25 +102,25 @@ export default function Recommend() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="px-4 md:px-container-margin py-4 md:py-8 pb-24 md:pb-8 max-w-7xl mx-auto w-full flex flex-col gap-gutter">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-outline-variant/30 pb-6">
-          <div className="flex flex-col gap-2">
-            <h1 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">
+      <div className="page">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-5 mb-7">
+          <div>
+            <h1 className="page-title">
               {t("pageTitle")}
             </h1>
-            <p className="font-body-md text-body-md text-on-surface-variant">{t("pageSubtitle")}</p>
+            <p className="mt-1.5 text-on-surface-variant">{t("pageSubtitle")}</p>
           </div>
           <button
             type="button"
             onClick={() => openCalendar(null)}
-            className="flex items-center gap-2 bg-surface hover:bg-surface-container transition-colors border border-outline-variant rounded-full px-4 py-2 text-primary font-label-sm shadow-sm shrink-0"
+            className="btn btn-primary shrink-0"
           >
             <span className="material-symbols-outlined text-[18px]">calendar_month</span>
             {t("calendarButton")}
           </button>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
+        <div className="flex overflow-x-auto hide-scrollbar -ml-3.5 mb-7">
           <FilterChip active={category === "all"} onClick={() => setCategory("all")}>
             {t("categoryAll")}
           </FilterChip>
@@ -131,9 +132,9 @@ export default function Recommend() {
         </div>
 
         {noteworthy.length > 0 && (
-          <section className="mt-4 flex flex-col gap-4">
-            <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">{t("noteworthyTitle")}</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">
+          <section className="mb-12">
+            <h2 className="section-title mb-5">{t("noteworthyTitle")}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-2 gap-y-7">
               {noteworthy.map((ev) => (
                 <NoteworthyCard
                   key={ev.id}
@@ -149,40 +150,36 @@ export default function Recommend() {
         {announcements.map((a) => (
           <div
             key={a.id}
-            className="mt-2 bg-surface-container-high rounded-xl p-4 md:p-6 flex items-center justify-between gap-4 border border-outline-variant/30 shadow-sm cursor-pointer hover:bg-surface-container transition-colors"
+            className="mb-9 bg-surface-container-low px-6 py-[18px] flex items-center justify-between gap-4 cursor-pointer"
             onClick={() => setCategory("all")}
           >
             <div className="flex items-center gap-4 min-w-0">
-              <div className="w-12 h-12 rounded-full bg-surface text-primary flex items-center justify-center shadow-sm shrink-0">
-                <span className="material-symbols-outlined text-[24px]">campaign</span>
-              </div>
               <div className="flex flex-col min-w-0">
-                <h4 className="font-body-md font-bold text-on-surface truncate">{a.title}</h4>
-                <p className="font-label-sm text-on-surface-variant truncate">{a.body}</p>
+                <h4 className="font-bold truncate">{a.title}</h4>
+                <p className="text-sm text-on-surface-variant truncate">{a.body}</p>
               </div>
             </div>
             <span className="material-symbols-outlined text-on-surface-variant hidden md:block shrink-0">chevron_right</span>
           </div>
         ))}
 
-        <section className="mt-6 flex flex-col gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="flex items-baseline gap-2">
-              <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">{t("allEventsTitle")}</h2>
-              <span className="font-label-sm text-[12px] text-outline">{t("resultUnit", { count: filtered.length })}</span>
+        <section>
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 mb-3.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h2 className="section-title">{t("allEventsTitle")}</h2>
+              <span className="text-sm text-on-surface-variant">{t("resultUnit", { count: filtered.length })}</span>
               {user?.role === "admin" && pendingReviewCount > 0 && (
                 <button
                   type="button"
                   onClick={() => navigate("/admin/events/review")}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label-sm text-[11px] font-bold hover:opacity-80 transition-opacity"
+                  className="link"
                 >
-                  <span className="material-symbols-outlined text-[14px]">rule</span>
                   {t("pendingReview", { count: pendingReviewCount })}
                 </button>
               )}
             </div>
-            <div className="relative sm:w-64 shrink-0">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
+            <div className="relative lg:w-[320px] shrink-0">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">
                 search
               </span>
               <input
@@ -190,21 +187,21 @@ export default function Recommend() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("searchPlaceholder")}
-                className="w-full bg-surface-container border border-outline-variant rounded-full pl-9 pr-8 py-2 text-[13.5px] font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary transition-colors"
+                className="field pl-10 pr-10"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface"
                 >
-                  <span className="material-symbols-outlined text-[16px]">close</span>
+                  <span className="material-symbols-outlined text-[20px]">close</span>
                 </button>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
+          <div className="flex overflow-x-auto hide-scrollbar -ml-3.5 mb-7">
             {STATUS_FILTERS.map((key) => (
               <FilterChip key={key} active={statusFilter === key} onClick={() => setStatusFilter(key)}>
                 {t(`statusFilter.${key}`)}
@@ -219,13 +216,13 @@ export default function Recommend() {
 
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
-              <span className="material-symbols-outlined text-3xl text-outline-variant">search_off</span>
-              <p className="font-label-sm text-[13px] text-on-surface-variant">
+              <span className="material-symbols-outlined text-3xl text-on-surface-variant">search_off</span>
+              <p className="text-on-surface-variant">
                 {query ? t("noResultsForQuery", { q: search.trim() }) : t("noResults")}
               </p>
             </div>
           ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-14">
             {filtered.map((ev) => (
               <EventRow
                 key={ev.id}
@@ -270,77 +267,61 @@ export default function Recommend() {
 
 function FilterChip({ active, onClick, dotClass, children }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full font-label-sm whitespace-nowrap transition-colors border shrink-0 ${
-        active ? "bg-primary text-on-primary border-primary shadow-sm" : "bg-surface-container text-on-surface border-outline-variant hover:bg-surface-container-high"
-      }`}
-    >
-      {dotClass && <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-white" : dotClass}`} />}
+    <button type="button" onClick={onClick} className={`tab ${active ? "tab-on" : ""}`}>
+      {dotClass && <span className={`w-2.5 h-2.5 rounded-full ${dotClass}`} />}
       {children}
     </button>
   )
 }
 
+// 행사 분류 이름 — 달력과 같은 분류색 점을 붙인다
+function CategoryLabel({ category }) {
+  const { t } = useTranslation("recommend")
+  return (
+    <span className="flex items-center gap-1.5 text-sm text-on-surface-variant">
+      <span className={`w-2.5 h-2.5 rounded-full ${EVENT_CATEGORIES[category].dot}`} />
+      {t(`eventCategory.${category}`)}
+    </span>
+  )
+}
+
+function EventStatus({ event }) {
+  const { t } = useTranslation("recommend")
+  const status = eventStatus(event)
+  return (
+    <span className={`text-sm font-bold whitespace-nowrap ${status.state === "ended" ? "text-on-surface-variant" : "text-primary"}`}>
+      {t(`eventStatus.${status.stateKey}`, { days: status.days })}
+    </span>
+  )
+}
+
 function NoteworthyCard({ event, onOpenCalendar, onOpenDetail }) {
   const { t, i18n } = useTranslation("recommend")
-  const status = eventStatus(event)
-  const cat = EVENT_CATEGORIES[event.category]
   return (
-    <button
-      type="button"
-      onClick={onOpenDetail}
-      className="text-left bg-surface-container-lowest rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-all overflow-hidden flex flex-col group relative border border-outline-variant/10"
-    >
-      <span
-        className={`absolute top-3 left-3 z-10 font-label-sm text-[11px] font-bold px-3 py-1 rounded-full shadow-sm ${
-          status.state === "live" ? "bg-secondary text-white" : "bg-on-surface/70 text-white backdrop-blur-sm"
-        }`}
-      >
-        {t(`eventStatus.${status.stateKey}`, { days: status.days })}
+    <button type="button" onClick={onOpenDetail} className="group text-left flex flex-col min-w-0">
+      <Photo src={event.image} alt={event.title} className="w-full h-[220px] lg:h-[260px]" />
+      <span className="w-full flex justify-between items-center gap-3 mt-3">
+        <CategoryLabel category={event.category} />
+        <EventStatus event={event} />
       </span>
-      <div className="h-40 w-full overflow-hidden relative bg-surface-container-high flex items-center justify-center">
-        {event.image ? (
-          <img
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            src={event.image}
-            alt={event.title}
-          />
-        ) : (
-          <span className="material-symbols-outlined text-4xl text-outline-variant">image</span>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-      </div>
-      <div className="p-card-padding flex flex-col gap-3 flex-1">
-        <div className="flex flex-col gap-1">
-          <span className={`font-label-sm text-[11px] font-bold ${cat.text}`}>{t(`eventCategory.${event.category}`)}</span>
-          <h3 className="font-body-md text-[16px] font-bold text-on-surface line-clamp-1">{event.title}</h3>
-          <span className="font-label-sm text-[12.5px] text-on-surface-variant">{formatDateRange(event.startDate, event.endDate, i18n.language)}</span>
-          <span className="font-label-sm text-[12.5px] text-on-surface-variant flex items-center gap-1">
-            <span className="material-symbols-outlined text-[14px]">location_on</span>
-            {event.location}
-          </span>
-        </div>
-        <span
-          onClick={(e) => {
-            e.stopPropagation()
-            onOpenCalendar()
-          }}
-          className="mt-auto self-start flex items-center gap-1 font-label-sm text-[12px] text-primary hover:underline"
-        >
-          <span className="material-symbols-outlined text-[15px]">calendar_month</span>
-          {t("viewInCalendar")}
-        </span>
-      </div>
+      <span className="mt-1 font-heading text-[23px] leading-8 group-hover:text-primary transition-colors">{event.title}</span>
+      <span className="text-sm text-on-surface-variant">{formatDateRange(event.startDate, event.endDate, i18n.language)}</span>
+      <span className="text-sm text-on-surface-variant">{event.location}</span>
+      <span
+        onClick={(e) => {
+          e.stopPropagation()
+          onOpenCalendar()
+        }}
+        className="link mt-auto pt-2.5"
+      >
+        <span className="material-symbols-outlined text-[18px]">calendar_month</span>
+        {t("viewInCalendar")}
+      </span>
     </button>
   )
 }
 
 function EventRow({ event, saved, onToggleSaved, onOpenDetail }) {
-  const { t } = useTranslation("recommend")
-  const status = eventStatus(event)
-  const cat = EVENT_CATEGORIES[event.category]
   return (
     // 안에 "가고싶어요" 버튼이 따로 있어서 <button> 안에 <button>을 못 넣음(무효 HTML) —
     // div + role="button"으로 클릭·키보드 둘 다 카드 열기가 되게 한다.
@@ -349,45 +330,28 @@ function EventRow({ event, saved, onToggleSaved, onOpenDetail }) {
       tabIndex={0}
       onClick={onOpenDetail}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpenDetail()}
-      className="text-left flex bg-surface-container-lowest rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-shadow border border-outline-variant/10 p-3 gap-3 cursor-pointer"
+      className="group flex items-center gap-3 lg:gap-4 py-3.5 border-b border-line cursor-pointer"
     >
-      <div className="w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container-high flex items-center justify-center">
-        {event.image ? (
-          <img className="w-full h-full object-cover" src={event.image} alt={event.title} />
-        ) : (
-          <span className="material-symbols-outlined text-2xl text-outline-variant">image</span>
-        )}
+      <Photo src={event.image} alt={event.title} className="w-[92px] h-[68px] lg:w-[132px] lg:h-[88px] shrink-0" />
+      <div className="flex-1 min-w-0">
+        <CategoryLabel category={event.category} />
+        <h4 className="font-bold leading-snug line-clamp-2 group-hover:text-primary transition-colors">{event.title}</h4>
+        <p className="text-sm text-on-surface-variant truncate">{event.location}</p>
       </div>
-      <div className="flex flex-col justify-between flex-1 min-w-0">
-        <div className="flex flex-col gap-0.5">
-          <span className={`font-label-sm text-[10.5px] font-bold flex items-center gap-1 ${cat.text}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${cat.dot}`} />
-            {t(`eventCategory.${event.category}`)}
-          </span>
-          <h4 className="font-body-md font-bold text-on-surface text-[14.5px] leading-tight truncate">{event.title}</h4>
-          <span className="font-label-sm text-on-surface-variant text-[11.5px] truncate">{event.location}</span>
-        </div>
-        <div className="flex items-center justify-between mt-1">
-          <span
-            className={`font-label-sm text-[10.5px] font-bold px-2 py-0.5 rounded-full ${
-              status.state === "live" ? "border border-secondary text-secondary" : "bg-primary-container text-on-primary-container"
-            }`}
-          >
-            {t(`eventStatus.${status.stateKey}`, { days: status.days })}
-          </span>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              onToggleSaved()
-            }}
-            className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors shrink-0 ${
-              saved ? "bg-secondary text-white" : "border border-primary text-primary hover:bg-primary hover:text-on-primary"
-            }`}
-          >
-            <span className="material-symbols-outlined text-[16px]">{saved ? "check" : "add"}</span>
-          </button>
-        </div>
+      <div className="flex flex-col lg:flex-row items-end lg:items-center gap-2 lg:gap-3 shrink-0">
+        <EventStatus event={event} />
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onToggleSaved()
+          }}
+          className={`w-10 h-10 border flex items-center justify-center transition-colors ${
+            saved ? "bg-primary border-primary text-on-primary" : "border-outline-variant hover:border-primary hover:text-primary"
+          }`}
+        >
+          <span className="material-symbols-outlined text-[20px]">{saved ? "check" : "add"}</span>
+        </button>
       </div>
     </div>
   )

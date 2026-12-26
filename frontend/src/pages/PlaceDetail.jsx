@@ -2,19 +2,15 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { usePlaceDetail } from "../hooks/usePlaceDetail"
 import { useSaveButton } from "../hooks/useSaveButton"
-import { ENV_ROWS } from "../lib/envRows"
 import { STATUS, scoreToStatus } from "../lib/status"
 import { weatherCondition } from "../lib/weather"
+import EnvTable from "../components/EnvTable"
+import Photo from "../components/Photo"
 import SaveToListModal from "../components/SaveToListModal"
 
 const SCORE_ROWS = ["air", "temp", "rain", "uv"]
 
-const INFO_ROWS = [
-  { key: "usetime", icon: "schedule" },
-  { key: "restdate", icon: "event_busy" },
-  { key: "parking", icon: "local_parking" },
-  { key: "usefee", icon: "payments" },
-]
+const INFO_ROWS = ["usetime", "restdate", "parking", "usefee"]
 
 export default function PlaceDetail() {
   const { placeId } = useParams()
@@ -34,84 +30,56 @@ function PlaceDetailView({ placeId }) {
   if (place === null) {
     return (
       <div className="h-full overflow-y-auto flex items-center justify-center">
-        <p className="font-body-md text-on-surface-variant">{t("notFound")}</p>
+        <p className="text-on-surface-variant">{t("notFound")}</p>
       </div>
     )
   }
 
-  const hasScore = place.score != null
-  const status = hasScore ? STATUS[place.status ?? scoreToStatus(place.score)] : null
-  const stars = (place.score ?? 0) / 20
+  const statusKey = place.score != null ? place.status ?? scoreToStatus(place.score) : null
+  // 실제 관광지는 nowgoBreakdown(air/temp/rain/uv), mock 큐레이션
+  // 장소는 예전 breakdown(air/weather/uv/water/crowd) — 키가 다른
+  // 축(temp/rain 등)은 mock 쪽에 없어서 자연히 안 그려질 뿐 에러는 안 남.
+  const scores = place.nowgoBreakdown ?? place.breakdown
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="max-w-7xl mx-auto w-full px-4 md:px-container-margin py-8 pb-24 md:pb-8">
-        <div className="md:hidden flex items-center mb-6">
-          <button type="button" onClick={() => navigate(-1)} className="mr-4">
-            <span className="material-symbols-outlined text-on-surface">arrow_back_ios</span>
-          </button>
-          <h1 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">{place.name}</h1>
+      <div className="relative">
+        <Photo src={place.image} alt={place.name} eager className="w-full h-[300px] lg:h-[560px]" />
+        <button type="button" onClick={() => navigate(-1)} className="lg:hidden btn-icon absolute left-3 top-3 bg-surface">
+          <span className="material-symbols-outlined">arrow_back</span>
+        </button>
+      </div>
+
+      <div className="page lg:pt-7">
+        <div className="lg:flex justify-between items-start gap-10 mb-9 lg:mb-14">
+          <div>
+            <h1 className="font-heading text-[36px] leading-[48px] lg:text-[60px] lg:leading-[76px] tracking-[-0.03em]">{place.name}</h1>
+            <p className="text-on-surface-variant mt-1">{[place.category, place.envTag].filter(Boolean).join(", ")}</p>
+          </div>
+          {statusKey && (
+            <div className="shrink-0 mt-4 lg:mt-0">
+              <p className="text-sm text-on-surface-variant">NowGo Score</p>
+              <div className="flex items-center gap-5">
+                <p>
+                  <span className="font-heading text-[60px] leading-[68px]">{place.score}</span>
+                  <span className="text-on-surface-variant ml-1.5">/ 100</span>
+                </p>
+                <span className="flex items-center gap-1.5 text-sm font-bold">
+                  <span className={`w-3 h-3 rounded-full ${STATUS[statusKey].bg}`} />
+                  {tCommon(`status.${statusKey}`)}
+                </span>
+              </div>
+              <p className="text-sm text-on-surface-variant">{t(`statusMessage.${statusKey}`)}</p>
+            </div>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-          {/* Left column: hero, tips, nearby food */}
-          <div className="lg:col-span-7 flex flex-col gap-gutter">
-            {/* Hero */}
-            <div className="relative w-full h-[300px] md:h-[400px] rounded-xl overflow-hidden shadow-sm">
-              <img className="w-full h-full object-cover" src={place.image} alt={place.name} />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-6">
-                <div className="flex justify-between items-end">
-                  <div className="text-white">
-                    <h1 className="hidden md:block font-headline-lg text-headline-lg mb-2">{place.name}</h1>
-                    <p className="font-body-md text-white/90">{place.category}</p>
-                    {place.envTag && (
-                      <div className="mt-2 flex gap-2">
-                        <span className="bg-primary/20 backdrop-blur-md text-white text-[12px] px-2 py-0.5 rounded-full border border-white/30">
-                          {place.envTag}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  {hasScore && (
-                    <div className="bg-white rounded-xl p-4 shadow-lg flex flex-col items-center min-w-[120px]">
-                      <span className="font-label-sm text-label-sm text-on-surface-variant mb-1">NowGo Score</span>
-                      <div className="flex items-baseline">
-                        <span className={`font-score-display text-score-display mr-1 ${status.text}`}>{place.score}</span>
-                        <span className="font-body-md text-on-surface-variant">/100</span>
-                      </div>
-                      <div className={`flex gap-1 mt-1 ${status.text}`}>
-                        {[0, 1, 2, 3, 4].map((i) => {
-                          const diff = stars - i
-                          const filled = diff >= 1
-                          const icon = diff >= 0.5 ? (filled ? "star" : "star_half") : "star"
-                          return (
-                            <span
-                              key={i}
-                              className="material-symbols-outlined text-[16px]"
-                              style={filled ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                            >
-                              {icon}
-                            </span>
-                          )
-                        })}
-                      </div>
-                      <p className={`font-label-sm text-label-sm mt-2 text-center ${status.text}`}>
-                        {t(`statusMessage.${place.status === "danger" ? "danger" : place.status === "caution" ? "caution" : "safe"}`)}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Why this score */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(300px,400px)] gap-x-14">
+          {/* 왼쪽: 점수 이유, 지표, 팁, 맛집 */}
+          <div className="min-w-0">
             {place.nowgoActivities?.some((a) => a.nowscore != null) && (
-              <section className="bg-surface-container-lowest rounded-xl p-card-padding shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/30">
-                <h2 className="font-body-md font-bold mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary">psychology</span>
-                  {t("scoreReasonTitle")}
-                </h2>
-                <div className="flex flex-col gap-2">
+              <Section title={t("scoreReasonTitle")}>
+                <div className="flex flex-col gap-1.5">
                   {place.nowgoActivities.map((activity) => {
                     if (activity.nowscore == null) return null
                     // safe면 가장 좋았던 축을, caution/danger면 가장 낮았던 축을 근거로 든다.
@@ -119,9 +87,8 @@ function PlaceDetailView({ placeId }) {
                     const axis = useBest ? activity.best_axis : activity.worst_axis
                     const score = useBest ? activity.best_score : activity.worst_score
                     const label = axis === "activity" ? t(`activityType.${activity.activity_type}`) : t(`scoreRow.${axis}`)
-                    const rowStatus = STATUS[activity.status]
                     return (
-                      <p key={activity.activity_type} className={`text-sm ${rowStatus.text}`}>
+                      <p key={activity.activity_type}>
                         {activity.activity_type !== "general" && (
                           <strong>{t(`activityType.${activity.activity_type}`)}: </strong>
                         )}
@@ -129,242 +96,145 @@ function PlaceDetailView({ placeId }) {
                       </p>
                     )
                   })}
+                  {place.nowgoTips?.map((code) => <p key={code}>{t(`tip.${code}`)}</p>)}
                 </div>
-                {place.nowgoTips?.length > 0 && (
-                  <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-outline-variant/20">
-                    {place.nowgoTips.map((code) => (
-                      <p key={code} className="text-sm text-on-surface-variant flex items-start gap-2">
-                        <span className="material-symbols-outlined text-primary text-[18px] mt-0.5">tips_and_updates</span>
-                        {t(`tip.${code}`)}
-                      </p>
-                    ))}
-                  </div>
+              </Section>
+            )}
+
+            {scores && (
+              <Section title={t("breakdownTitle")}>
+                {SCORE_ROWS.map(
+                  (key) => scores[key] != null && <ScoreBar key={key} label={t(`scoreRow.${key}`)} value={scores[key]} status={scoreToStatus(scores[key])} />
                 )}
-              </section>
+              </Section>
             )}
 
-            {/* Visitor tips */}
+            {/* 해안 관광지는 활동(해수욕/서핑/바다여행)마다 점수가 다를 수 있어 하나로
+                합치지 않고 전부 보여준다 — 맨 위 대표 점수는 그중 최저값(placesService.js). */}
+            {place.nowgoActivities?.length > 0 && (
+              <Section title={t("activitiesTitle")}>
+                {place.nowgoActivities.map(
+                  (a) => a.nowscore != null && <ScoreBar key={a.activity_type} label={t(`activityType.${a.activity_type}`)} value={a.nowscore} status={a.status} />
+                )}
+              </Section>
+            )}
+
             {place.tips && (
-              <section className="bg-surface-container-lowest rounded-xl p-card-padding shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/30">
-                <h2 className="font-body-md font-bold mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary">tips_and_updates</span>
-                  {t("tipsTitle")}
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {place.tips.map((tip) => (
-                    <div key={tip.label} className="p-4 rounded-lg bg-primary-container/20 border border-primary/20">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="material-symbols-outlined text-primary text-[20px]">{tip.icon}</span>
-                        <span className="font-label-sm text-primary">{tip.label}</span>
-                      </div>
-                      <p className="text-sm text-on-surface">{tip.text}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
+              <Section title={t("tipsTitle")}>
+                {place.tips.map((tip) => (
+                  <div key={tip.label} className="py-3 border-b border-line">
+                    <p className="font-bold">{tip.label}</p>
+                    <p>{tip.text}</p>
+                  </div>
+                ))}
+              </Section>
             )}
 
-            {/* Nearby food */}
             {place.nearbyFood && (
-              <section className="bg-surface-container-lowest rounded-xl p-card-padding shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/30">
-                <h2 className="font-body-md font-bold mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary">restaurant</span>
-                  {t("nearbyFoodTitle")}
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Section title={t("nearbyFoodTitle")}>
+                <div className="grid grid-cols-3 gap-2">
                   {place.nearbyFood.map((food) => (
-                    <div key={food.name} className="group cursor-pointer">
-                      <div className="w-full h-32 rounded-lg bg-surface-dim mb-2 overflow-hidden">
-                        {food.image ? (
-                          <img className="w-full h-full object-cover" src={food.image} alt={food.name} />
-                        ) : (
-                          <div className="w-full h-full bg-primary/10 flex items-center justify-center">
-                            <span className="material-symbols-outlined text-primary/40">image</span>
-                          </div>
-                        )}
-                      </div>
-                      <p className="text-sm font-bold group-hover:text-primary transition-colors">{food.name}</p>
-                      <p className="text-[12px] text-on-surface-variant">{food.distance}</p>
+                    <div key={food.name} className="min-w-0">
+                      <Photo src={food.image} alt={food.name} className="w-full h-[84px] lg:h-40" />
+                      <p className="mt-2.5 text-sm lg:text-base font-bold leading-snug">{food.name}</p>
+                      <p className="text-sm text-on-surface-variant">{food.distance}</p>
                     </div>
                   ))}
                 </div>
-              </section>
+              </Section>
             )}
           </div>
 
-          {/* Right column: place info, env indicators, forecast, alternatives */}
-          <div className="lg:col-span-5 flex flex-col gap-gutter">
-            <div className="bg-surface-container-lowest rounded-xl p-card-padding shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/30">
-              <div className="space-y-6">
-                {place.info && (
-                  <section>
-                    <h2 className="font-headline-lg-mobile text-on-surface mb-4">{t("infoTitle")}</h2>
-                    <div className="grid grid-cols-1 gap-3 bg-surface-container-low p-4 rounded-xl">
-                      {INFO_ROWS.map((row) => {
-                        const value = place.info[row.key]
-                        if (!value) return null
-                        return (
-                          <div key={row.key} className="flex items-start gap-3">
-                            <span className="material-symbols-outlined text-primary">{row.icon}</span>
-                            <div>
-                              <p className="text-label-sm text-on-surface-variant">{t(`infoRow.${row.key}`)}</p>
-                              <p className="text-body-md font-bold">{value}</p>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </section>
-                )}
-
-                {environment && (
-                  <section className="border-t border-outline-variant/30 pt-6">
-                    <h2 className="font-body-md font-bold mb-4">{t("weatherAirTitle")}</h2>
-                    <div className="grid grid-cols-2 gap-3 bg-surface-container-low p-4 rounded-xl">
-                      {ENV_ROWS.map((row) => {
-                        const value = row.get(environment, t)
-                        if (!value) return null
-                        return (
-                          <div key={row.labelKey} className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-primary text-[20px]">{row.icon}</span>
-                            <div>
-                              <p className="text-label-sm text-on-surface-variant">{t(`envRows.${row.labelKey}`)}</p>
-                              <p className="text-sm font-bold">{value}</p>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </section>
-                )}
-
-                {(() => {
-                  // 실제 관광지는 nowgoBreakdown(air/temp/rain/uv), mock 큐레이션
-                  // 장소는 예전 breakdown(air/weather/uv/water/crowd) — 키가 다른
-                  // 축(temp/rain 등)은 mock 쪽에 없어서 자연히 안 그려질 뿐 에러는 안 남.
-                  const scores = place.nowgoBreakdown ?? place.breakdown
-                  if (!scores) return null
-                  return (
-                  <section className="border-t border-outline-variant/30 pt-6">
-                    <h2 className="font-body-md font-bold mb-4">{t("breakdownTitle")}</h2>
-                    <div className="space-y-3">
-                      {SCORE_ROWS.map((key) => {
-                        const value = scores[key]
-                        if (value == null) return null
-                        const rowStatus = STATUS[scoreToStatus(value)]
-                        return (
-                          <div key={key} className="flex items-center justify-between">
-                            <span className="text-sm">{t(`scoreRow.${key}`)}</span>
-                            <div className={`flex-grow mx-3 h-1.5 rounded-full ${rowStatus.trackBg}`}>
-                              <div className={`h-full rounded-full ${rowStatus.bg}`} style={{ width: `${value}%` }} />
-                            </div>
-                            <span className="text-sm font-bold">{value}</span>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </section>
-                  )
-                })()}
-
-                {/* 해안 관광지는 활동(해수욕/서핑/바다여행)마다 점수가 다를 수 있어 하나로
-                    합치지 않고 전부 보여준다 — 히어로 카드의 대표 점수는 그중 최저값(placesService.js). */}
-                {place.nowgoActivities?.length > 0 && (
-                  <section className="border-t border-outline-variant/30 pt-6">
-                    <h2 className="font-body-md font-bold mb-4">{t("activitiesTitle")}</h2>
-                    <div className="space-y-3">
-                      {place.nowgoActivities.map((activity) => {
-                        if (activity.nowscore == null) return null
-                        const rowStatus = STATUS[activity.status]
-                        return (
-                          <div key={activity.activity_type} className="flex items-center justify-between">
-                            <span className="text-sm">{t(`activityType.${activity.activity_type}`)}</span>
-                            <div className={`flex-grow mx-3 h-1.5 rounded-full ${rowStatus.trackBg}`}>
-                              <div
-                                className={`h-full rounded-full ${rowStatus.bg}`}
-                                style={{ width: `${activity.nowscore}%` }}
-                              />
-                            </div>
-                            <span className="text-sm font-bold">{activity.nowscore}</span>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </section>
-                )}
-
-                {environment?.weather?.forecast?.length > 0 && (
-                  <section className="border-t border-outline-variant/30 pt-6">
-                    <h2 className="font-body-md font-bold mb-2">{t("forecastTitle")}</h2>
-                    <p className="text-label-sm text-on-surface-variant mb-4">{t("forecastSubtitle")}</p>
-                    <div className="bg-surface-container-low rounded-lg p-4 flex justify-between gap-1 overflow-x-auto">
-                      {environment.weather.forecast.map((slot) => {
-                        const condition = weatherCondition(slot.sky, slot.precipitationType)
-                        return (
-                          <div key={`${slot.hour}`} className="flex flex-col items-center gap-1 shrink-0 w-12">
-                            <span className="text-[11px] text-on-surface-variant">{t("hourSuffix", { hour: slot.hour })}</span>
-                            <span className={`material-symbols-outlined text-[20px] ${condition.color}`}>{condition.icon}</span>
-                            <span className="text-sm font-bold">{Math.round(slot.temperature)}°</span>
-                            {slot.precipitationProb > 0 && (
-                              <span className="text-[10px] text-blue-500">{slot.precipitationProb}%</span>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </section>
-                )}
-
-                <div className="flex gap-2">
-                  <button type="button" className="flex-1 bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary/90 transition-all">
-                    {t("directionsButton")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleClick}
-                    className={`w-12 shrink-0 border rounded-lg flex items-center justify-center transition-colors ${
-                      isSaved ? "border-error bg-error/10 text-error" : "border-outline-variant text-primary hover:bg-surface-container-low"
-                    }`}
-                  >
-                    <span className="material-symbols-outlined" style={isSaved ? { fontVariationSettings: "'FILL' 1" } : undefined}>
-                      {isSaved ? "bookmark" : "bookmark_add"}
-                    </span>
-                  </button>
-                </div>
-                {showModal && <SaveToListModal contentid={place.id} onClose={closeModal} />}
-              </div>
-            </div>
-
-            {place.alternatives && (
-              <div className="bg-surface-container-lowest rounded-xl p-card-padding shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/30">
-                <h2 className="font-body-md font-bold mb-4">{t("alternativesTitle")}</h2>
-                <div className="space-y-3">
-                  {place.alternatives.map((alt) => {
-                    const altStatus = STATUS[alt.status]
-                    return (
-                      <div key={alt.id} className="flex gap-3 p-2 rounded-lg hover:bg-surface-container-low cursor-pointer">
-                        <div className="w-12 h-12 rounded bg-surface-dim shrink-0 overflow-hidden">
-                          {alt.image && <img className="w-full h-full object-cover" src={alt.image} alt={alt.name} />}
-                        </div>
-                        <div className="flex-grow">
-                          <p className="text-sm font-bold">{alt.name}</p>
-                          <p className={`text-[12px] ${altStatus.text}`}>
-                            {t("altScoreLabel", { score: alt.score, status: tCommon(`status.${alt.status}`) })}
-                          </p>
-                        </div>
+          {/* 오른쪽: 이용 정보, 날씨, 예보, 대체 관광지 */}
+          <div className="min-w-0">
+            {place.info && (
+              <Section title={t("infoTitle")}>
+                {INFO_ROWS.map(
+                  (key) =>
+                    place.info[key] && (
+                      <div key={key} className="flex gap-4 py-2.5 border-b border-line">
+                        <span className="w-20 shrink-0 text-on-surface-variant">{t(`infoRow.${key}`)}</span>
+                        <span className="min-w-0">{place.info[key]}</span>
                       </div>
                     )
-                  })}
+                )}
+              </Section>
+            )}
+
+            {environment && (
+              <Section title={t("weatherAirTitle")}>
+                <EnvTable environment={environment} />
+              </Section>
+            )}
+
+            {environment?.weather?.forecast?.length > 0 && (
+              <Section title={t("forecastTitle")}>
+                <p className="-mt-2 text-sm text-on-surface-variant">{t("forecastSubtitle")}</p>
+                <div className="flex justify-between gap-1 mt-4 overflow-x-auto">
+                  {environment.weather.forecast.map((slot) => (
+                    <div key={`${slot.hour}`} className="flex flex-col items-center gap-2 shrink-0 w-12 text-sm">
+                      <span>{t("hourSuffix", { hour: slot.hour })}</span>
+                      <span className="material-symbols-outlined">{weatherCondition(slot.sky, slot.precipitationType).icon}</span>
+                      <span className="text-[17px] font-bold">{Math.round(slot.temperature)}°</span>
+                      {slot.precipitationProb > 0 && <span className="text-primary">{slot.precipitationProb}%</span>}
+                    </div>
+                  ))}
                 </div>
-              </div>
+              </Section>
+            )}
+
+            <div className="flex gap-2 mb-9">
+              <button type="button" className="btn btn-primary flex-1">
+                {t("directionsButton")}
+              </button>
+              <button type="button" onClick={handleClick} className={`btn flex-1 ${isSaved ? "text-primary border-primary" : ""}`}>
+                <span className={`material-symbols-outlined text-[20px] ${isSaved ? "filled-icon" : ""}`}>{isSaved ? "bookmark" : "bookmark_add"}</span>
+                {isSaved ? t("saved") : t("save")}
+              </button>
+            </div>
+            {showModal && <SaveToListModal contentid={place.id} onClose={closeModal} />}
+
+            {place.alternatives && (
+              <Section title={t("alternativesTitle")}>
+                {place.alternatives.map((alt) => (
+                  <div key={alt.id} className="flex items-center gap-3 py-3 border-b border-line">
+                    <Photo src={alt.image} alt={alt.name} className="w-[68px] h-[52px] shrink-0" />
+                    <div className="min-w-0">
+                      <p className="font-bold">{alt.name}</p>
+                      <p className="text-sm">{t("altScoreLabel", { score: alt.score, status: tCommon(`status.${alt.status}`) })}</p>
+                    </div>
+                  </div>
+                ))}
+              </Section>
             )}
           </div>
         </div>
 
-        <Link to="/" className="inline-block mt-8 text-primary font-body-md hover:underline">
+        <Link to="/" className="link">
           {t("backToHome")}
         </Link>
       </div>
+    </div>
+  )
+}
+
+function Section({ title, children }) {
+  return (
+    <section className="mb-9">
+      <h2 className="section-title mb-3.5">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+function ScoreBar({ label, value, status }) {
+  return (
+    <div className="flex items-center gap-4 py-2">
+      <span className="w-[100px] shrink-0">{label}</span>
+      <div className="flex-1 h-1 bg-surface-container">
+        <div className={`h-full ${STATUS[status].bg}`} style={{ width: `${value}%` }} />
+      </div>
+      <span className="w-11 text-right font-bold">{value}</span>
     </div>
   )
 }

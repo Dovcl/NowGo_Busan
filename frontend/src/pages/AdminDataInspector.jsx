@@ -65,20 +65,20 @@ export default function AdminDataInspector() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="px-4 md:px-container-margin py-6 pb-24 md:pb-8 max-w-6xl mx-auto w-full flex flex-col gap-gutter">
+      <div className="page">
         <div>
-          <h1 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg font-bold text-on-surface">
+          <h1 className="page-title">
             {t("dataInspector.title")}
           </h1>
-          <p className="font-body-md text-body-md text-on-surface-variant mt-1">
+          <p className="text-on-surface-variant mt-1.5">
             {t("dataInspector.subtitle")}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-y-1 -ml-3.5 my-6">
           {tables === null
             ? [...Array(6)].map((_, i) => (
-                <div key={i} className="h-9 w-40 rounded-full bg-surface-container-low animate-pulse" />
+                <div key={i} className="h-9 w-40 ml-3.5 bg-surface-container-low animate-pulse" />
               ))
             : tables.map((row) => (
                 <button
@@ -88,60 +88,45 @@ export default function AdminDataInspector() {
                     setSelected(row.table)
                     setPage(1)
                   }}
-                  className={`flex items-center gap-2 rounded-full px-4 py-2 font-label-sm text-[13px] font-bold transition-colors ${
-                    selected === row.table
-                      ? "bg-primary text-on-primary"
-                      : "bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low"
-                  }`}
+                  className={`tab ${selected === row.table ? "tab-on" : ""}`}
                 >
                   {t(`dataInspector.tableLabels.${row.table}`, { defaultValue: row.table })}
-                  <span
-                    className={`font-label-sm text-[11px] px-1.5 py-0.5 rounded-full ${
-                      selected === row.table ? "bg-on-primary/20" : "bg-surface-container"
-                    }`}
-                  >
-                    {row.row_count.toLocaleString()}
-                  </span>
+                  <span>{row.row_count.toLocaleString()}</span>
                 </button>
               ))}
         </div>
 
         {selected && TABLE_KEYS.includes(selected) && (
-          <div className="bg-primary-container/5 border border-primary/20 rounded-xl p-4 flex flex-col gap-1.5">
-            <div className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-primary text-[18px]">info</span>
-              <span className="font-label-sm text-[12px] font-bold text-primary">{t("dataInspector.readingGuide")}</span>
-            </div>
-            <ul className="list-disc pl-5 flex flex-col gap-0.5">
+          <div className="bg-surface-container-low px-6 py-[18px] mb-7 text-[15px]">
+            <b>{t("dataInspector.readingGuide")}</b>
+            <ul>
               {t(`dataInspector.tableNotes.${selected}`, { returnObjects: true }).map((note) => (
-                <li key={note} className="font-label-sm text-[12px] text-on-surface-variant">
-                  {note}
-                </li>
+                <li key={note}>{note}</li>
               ))}
             </ul>
           </div>
         )}
 
-        <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-4 flex flex-col gap-3">
+        <div className="border-t-2 border-on-surface">
           {loadError ? (
-            <p className="py-12 text-center font-label-sm text-error">{t("dataInspector.loadError")}</p>
+            <p className="py-12 text-center text-error">{t("dataInspector.loadError")}</p>
           ) : data === null ? (
-            <p className="py-12 text-center font-label-sm text-on-surface-variant">{t("dataInspector.loading")}</p>
+            <p className="py-12 text-center text-on-surface-variant">{t("dataInspector.loading")}</p>
           ) : data.rows.length === 0 ? (
-            <p className="py-12 text-center font-label-sm text-on-surface-variant">{t("dataInspector.noData")}</p>
+            <p className="py-12 text-center text-on-surface-variant">{t("dataInspector.noData")}</p>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-outline-variant/30">
+                    <tr className="border-b border-line">
                       {data.columns.map((col) => (
-                        <th key={col} className="py-2 px-2 whitespace-nowrap align-bottom">
+                        <th key={col} className="py-2.5 pr-6 whitespace-nowrap align-bottom">
                           <div className="flex flex-col gap-0.5">
-                            <span className="font-label-sm text-[13px] font-bold text-on-surface normal-case">
+                            <span className="text-sm font-bold">
                               {t(`dataInspector.columnLabels.${col}`, { defaultValue: col })}
                             </span>
-                            <span className="font-label-sm text-[9px] text-outline-variant normal-case">({col})</span>
+                            <span className="text-xs font-normal text-on-surface-variant">({col})</span>
                           </div>
                         </th>
                       ))}
@@ -149,9 +134,9 @@ export default function AdminDataInspector() {
                   </thead>
                   <tbody>
                     {data.rows.map((row, i) => (
-                      <tr key={i} className="border-b border-outline-variant/10">
+                      <tr key={i} className="border-b border-line">
                         {data.columns.map((col) => (
-                          <td key={col} className="py-2 px-2 font-label-sm text-[12px] text-on-surface whitespace-nowrap">
+                          <td key={col} className="py-2.5 pr-6 text-[15px] whitespace-nowrap">
                             {formatCell(row[col])}
                           </td>
                         ))}
@@ -162,7 +147,7 @@ export default function AdminDataInspector() {
               </div>
 
               <div className="flex items-center justify-between pt-2">
-                <span className="font-label-sm text-[12px] text-on-surface-variant">
+                <span className="text-sm text-on-surface-variant">
                   {t("dataInspector.totalCount", {
                     total: data.total.toLocaleString(),
                     from: (page - 1) * PAGE_SIZE + 1,
@@ -174,20 +159,20 @@ export default function AdminDataInspector() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => p - 1)}
-                    className="p-1.5 rounded-lg border border-outline-variant disabled:opacity-30 hover:bg-surface-container-low transition-colors"
+                    className="btn-icon disabled:opacity-30"
                   >
-                    <span className="material-symbols-outlined text-[18px]">chevron_left</span>
+                    <span className="material-symbols-outlined text-[22px]">chevron_left</span>
                   </button>
-                  <span className="font-label-sm text-[13px] px-2">
+                  <span className="font-bold px-2">
                     {page} / {totalPages}
                   </span>
                   <button
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => p + 1)}
-                    className="p-1.5 rounded-lg border border-outline-variant disabled:opacity-30 hover:bg-surface-container-low transition-colors"
+                    className="btn-icon disabled:opacity-30"
                   >
-                    <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                    <span className="material-symbols-outlined text-[22px]">chevron_right</span>
                   </button>
                 </div>
               </div>
@@ -200,7 +185,7 @@ export default function AdminDataInspector() {
 }
 
 function formatCell(value) {
-  if (value == null) return <span className="text-outline-variant">-</span>
+  if (value == null) return <span className="text-on-surface-variant">-</span>
   if (typeof value === "number") return Number.isInteger(value) ? value : value.toFixed(2)
   return String(value)
 }

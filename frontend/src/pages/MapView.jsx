@@ -169,7 +169,7 @@ export default function MapView() {
   }
 
   return (
-    <div className="h-full flex overflow-hidden">
+    <div className="relative h-full flex overflow-hidden">
       {/* Sidebar: place detail panel replaces the filter sidebar when a marker is selected */}
       {selectedPlaceId ? (
         <PlaceDetailPanel
@@ -180,43 +180,41 @@ export default function MapView() {
         />
       ) : (
       <aside
-        className={`bg-surface-container-lowest shadow-[0_4px_20px_rgba(0,0,0,0.05)] flex-col overflow-y-auto border-r border-outline-variant shrink-0 md:static md:z-10 md:w-80 md:flex ${
-          // top-16: TopNavBar(h-16, z-50)가 더 위 z라 inset-0을 쓰면 첫 줄("필터" 제목+닫기)이
-          // 헤더 뒤에 가려짐 — 헤더 높이만큼 아래에서 시작하게 한다.
-          mobileFiltersOpen ? "fixed inset-x-0 top-16 bottom-0 z-40 flex w-full" : "hidden"
+        className={`bg-surface flex-col overflow-y-auto border-r border-line shrink-0 md:static md:w-[300px] md:flex ${
+          mobileFiltersOpen ? "absolute inset-0 z-20 flex w-full" : "hidden"
         }`}
       >
-        <div className="p-5 border-b border-outline-variant flex items-center justify-between md:hidden">
-          <h2 className="font-body-md text-body-md font-bold">{t("filtersTitle")}</h2>
+        <div className="px-6 pt-4 flex items-center justify-between md:hidden">
+          <h2 className="section-title">{t("filtersTitle")}</h2>
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(false)}
-            className="w-9 h-9 rounded-full hover:bg-surface-container-low flex items-center justify-center"
+            className="btn-icon"
           >
             <span className="material-symbols-outlined">close</span>
           </button>
         </div>
-        <div className="p-5 border-b border-outline-variant">
-          <h2 className="font-body-md text-body-md font-bold mb-4">{t("searchTitle")}</h2>
+        <div className="px-6 pt-5">
+          <h2 className="font-bold mb-2.5">{t("searchTitle")}</h2>
           <div className="relative w-full">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant">
               search
             </span>
             <input
-              className="w-full bg-surface border border-outline-variant rounded-lg pl-10 pr-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-body-md font-body-md placeholder:text-outline"
+              className="field pl-10"
               placeholder={t("searchPlaceholder")}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
             {searchResults.length > 0 && (
-              <ul className="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline-variant rounded-lg shadow-md z-20 max-h-64 overflow-y-auto">
+              <ul className="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline-variant z-20 max-h-64 overflow-y-auto">
                 {searchResults.map((place) => (
                   <li key={place.id}>
                     <button
                       type="button"
                       onClick={() => handleSearchSelect(place)}
-                      className="w-full text-left px-4 py-2 hover:bg-surface-container-low text-body-md font-body-md"
+                      className="w-full text-left px-4 py-2.5 text-[15px] hover:bg-surface-container-low"
                     >
                       {place.name}
                     </button>
@@ -226,55 +224,48 @@ export default function MapView() {
             )}
           </div>
         </div>
-        <div className="p-5 border-b border-outline-variant">
-          <h3 className="font-body-md text-body-md font-bold mb-3 flex items-center justify-between">
-            <span>{t("typeTitle")}</span>
-            <span className="material-symbols-outlined text-sm text-outline">tune</span>
+        <div className="px-6 pt-5">
+          <h3 className="font-bold mb-2.5">
+            {t("typeTitle")}
           </h3>
-          <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-3 p-2 rounded-lg hover:bg-surface-container-low cursor-pointer transition-colors group">
+          <div className="flex flex-col">
+            <label className="flex items-center gap-2.5 py-1 cursor-pointer hover:text-primary">
               <input
                 checked={activeGroups.size === ALL_GROUPS.length}
                 onChange={toggleAll}
-                className="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary"
+                className="w-5 h-5 accent-primary shrink-0"
                 type="checkbox"
               />
-              <span className="text-on-surface font-body-md text-body-md group-hover:text-primary">{t("all")}</span>
+              <span>{t("all")}</span>
             </label>
             {ALL_GROUPS.map((group) => {
               const style = ENV_GROUP_STYLE[group]
               return (
                 <label
                   key={group}
-                  className="flex items-center gap-3 p-2 rounded-lg hover:bg-surface-container-low cursor-pointer transition-colors group"
+                  className="flex items-center gap-2.5 py-1 cursor-pointer hover:text-primary"
                 >
                   <input
                     checked={activeGroups.has(group)}
                     onChange={() => toggleGroup(group)}
-                    className="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary"
+                    className="w-5 h-5 accent-primary shrink-0"
                     type="checkbox"
                   />
-                  <div
-                    className="w-6 h-6 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: `${style.color}30`, color: style.color }}
-                  >
-                    <span className="material-symbols-outlined text-[14px]">{style.icon}</span>
-                  </div>
-                  <span className="text-on-surface font-body-md text-body-md group-hover:text-primary">{t(`sidebarLabel.${group}`)}</span>
+                  <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: style.color }} />
+                  <span>{t(`sidebarLabel.${group}`)}</span>
                 </label>
               )
             })}
           </div>
         </div>
-        <div className="p-5 border-b border-outline-variant">
-          <h3 className="font-body-md text-body-md font-bold mb-3">{t("scoreRangeTitle")}</h3>
+        <div className="px-6 pt-5">
+          <h3 className="font-bold mb-2.5">{t("scoreRangeTitle")}</h3>
           <ScoreRangeSlider min={0} max={100} value={scoreRange} onChange={setScoreRange} />
         </div>
         {isLoggedIn && savedLists.length > 0 && (
-          <div className="p-5 border-b border-outline-variant">
-            <h3 className="font-body-md text-body-md font-bold mb-3 flex items-center justify-between">
-              <span>{t("savedListsTitle")}</span>
-              <span className="material-symbols-outlined text-sm text-outline">bookmark</span>
+          <div className="px-6 pt-5">
+            <h3 className="font-bold mb-2.5">
+              {t("savedListsTitle")}
             </h3>
             <div className="flex flex-col gap-1">
               {savedLists.map((list) => {
@@ -289,15 +280,15 @@ export default function MapView() {
                         // 리스트로 옮겨가면서 옛 리스트 내용만 계속 남아있으면 헷갈리기 때문.
                         setExpandedListId((prev) => (prev === list.id ? prev : null))
                       }}
-                      className={`w-full flex items-center gap-3 p-2 rounded-lg transition-colors text-left cursor-pointer ${
-                        isRoute ? "bg-primary-container/10 text-primary" : "hover:bg-surface-container-low text-on-surface"
+                      className={`w-full flex items-center gap-2.5 py-2 transition-colors text-left cursor-pointer ${
+                        isRoute ? "text-primary font-bold" : "hover:text-primary"
                       }`}
                     >
                       <span className="material-symbols-outlined text-[18px]" style={list.isDefault ? { fontVariationSettings: "'FILL' 1" } : undefined}>
                         {list.isDefault ? "favorite" : "list"}
                       </span>
-                      <span className="font-body-md text-body-md flex-1 truncate">{list.name}</span>
-                      <span className="font-label-sm text-label-sm text-outline">{list.itemCount}</span>
+                      <span className="flex-1 truncate">{list.name}</span>
+                      <span className="text-sm text-on-surface-variant">{list.itemCount}</span>
                       {/* 리스트 선택(지도 경로 표시)과는 별개 버튼 — 이 화살표만 눌러야 관광지 목록이 펼쳐진다. */}
                       <button
                         type="button"
@@ -305,7 +296,7 @@ export default function MapView() {
                           e.stopPropagation()
                           toggleExpandedList(list.id)
                         }}
-                        className="shrink-0 -m-1 p-1 text-outline hover:text-primary"
+                        className="shrink-0 -m-1 p-1 text-on-surface-variant hover:text-primary"
                       >
                         <span className="material-symbols-outlined text-[20px]">{isExpanded ? "expand_less" : "expand_more"}</span>
                       </button>
@@ -315,9 +306,9 @@ export default function MapView() {
                     {isExpanded && (
                       <div className="pl-2 pt-1 pb-2">
                         {expandedPlaces == null ? (
-                          <p className="font-label-sm text-label-sm text-outline p-2">{tCommon("actions.loading")}</p>
+                          <p className="text-sm text-on-surface-variant p-2">{tCommon("actions.loading")}</p>
                         ) : expandedPlaces.length === 0 ? (
-                          <p className="font-label-sm text-label-sm text-outline p-2">{t("emptyList")}</p>
+                          <p className="text-sm text-on-surface-variant p-2">{t("emptyList")}</p>
                         ) : (
                           <ReorderablePlaceList
                             key={list.id}
@@ -341,31 +332,31 @@ export default function MapView() {
               <button
                 type="button"
                 onClick={() => setActiveRouteListId(null)}
-                className="mt-3 w-full text-center font-label-sm text-label-sm text-primary font-bold hover:underline"
+                className="link mt-2"
               >
                 {t("backToNormalMap")}
               </button>
             )}
           </div>
         )}
-        <div className="p-5">
-          <h3 className="font-body-md text-body-md font-bold mb-3">{t("cautionFilterTitle")}</h3>
-          <div className="flex flex-col gap-3">
+        <div className="px-6 py-5">
+          <h3 className="font-bold mb-2.5">{t("cautionFilterTitle")}</h3>
+          <div className="flex flex-col gap-2">
             <label className="flex items-center justify-between cursor-pointer">
-              <span className="text-on-surface font-body-md text-body-md">{t("cautionOnly")}</span>
+              <span>{t("cautionOnly")}</span>
               <input
                 checked={cautionFilter === "onlyCaution"}
                 onChange={() => setCautionFilter((prev) => (prev === "onlyCaution" ? "all" : "onlyCaution"))}
-                className="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary"
+                className="w-5 h-5 accent-primary shrink-0"
                 type="checkbox"
               />
             </label>
             <label className="flex items-center justify-between cursor-pointer">
-              <span className="text-on-surface font-body-md text-body-md">{t("excludeCaution")}</span>
+              <span>{t("excludeCaution")}</span>
               <input
                 checked={cautionFilter === "excludeCaution"}
                 onChange={() => setCautionFilter((prev) => (prev === "excludeCaution" ? "all" : "excludeCaution"))}
-                className="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary"
+                className="w-5 h-5 accent-primary shrink-0"
                 type="checkbox"
               />
             </label>
@@ -375,17 +366,15 @@ export default function MapView() {
       )}
 
       {/* Map area */}
-      <div className="flex-1 relative bg-surface-dim">
+      <div className="flex-1 relative bg-surface-container">
         <KakaoMap ref={mapRef} places={mapPlaces} route={routePlaces} onSelectPlace={handleSelectPlace} />
 
         {activeRouteListId == null ? (
-          <div className="absolute top-4 left-4 flex gap-2 z-10 hide-scrollbar overflow-x-auto max-w-[calc(100%-80px)]">
+          <div className="absolute top-4 left-4 flex z-10 bg-surface hide-scrollbar overflow-x-auto max-w-[calc(100%-88px)]">
             <button
               type="button"
               onClick={toggleAll}
-              className={`px-4 py-2 rounded-full font-label-sm text-label-sm font-bold shadow-md whitespace-nowrap transition-colors ${
-                activeGroups.size === ALL_GROUPS.length ? "bg-primary text-white" : "bg-surface text-on-surface border border-outline-variant hover:bg-surface-container-low"
-              }`}
+              className={`tab ${activeGroups.size === ALL_GROUPS.length ? "tab-on" : ""}`}
             >
               {t("all")}
             </button>
@@ -397,11 +386,9 @@ export default function MapView() {
                   key={group}
                   type="button"
                   onClick={() => selectOnlyGroup(group)}
-                  className={`px-4 py-2 rounded-full font-label-sm text-label-sm shadow-md whitespace-nowrap transition-colors flex items-center gap-1 border ${
-                    active ? "bg-primary text-white border-primary" : "bg-surface text-on-surface border-outline-variant hover:bg-surface-container-low"
-                  }`}
+                  className={`tab ${active ? "tab-on" : ""}`}
                 >
-                  <span className="material-symbols-outlined text-[16px]" style={{ color: active ? undefined : style.color }}>
+                  <span className="material-symbols-outlined text-[18px]" style={{ color: style.color }}>
                     {style.icon}
                   </span>
                   {t(`envGroupLabel.${style.labelKey}`)}
@@ -410,17 +397,17 @@ export default function MapView() {
             })}
           </div>
         ) : (
-          <div className="absolute top-4 left-4 z-10 bg-surface rounded-full pl-4 pr-2 py-2 shadow-md border border-outline-variant flex items-center gap-2">
+          <div className="absolute top-4 left-4 z-10 bg-surface pl-4 pr-1 h-11 border border-outline-variant flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[18px]">route</span>
-            <span className="font-label-sm text-label-sm font-bold text-on-surface whitespace-nowrap">
+            <span className="text-[15px] font-bold whitespace-nowrap">
               {t("viewingRoute", { name: savedLists.find((l) => l.id === activeRouteListId)?.name })}
             </span>
             <button
               type="button"
               onClick={() => setActiveRouteListId(null)}
-              className="w-7 h-7 rounded-full hover:bg-surface-container-low flex items-center justify-center shrink-0"
+              className="btn-icon w-8 h-8"
             >
-              <span className="material-symbols-outlined text-[16px]">close</span>
+              <span className="material-symbols-outlined text-[18px]">close</span>
             </button>
           </div>
         )}
@@ -430,7 +417,7 @@ export default function MapView() {
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(true)}
-            className={`md:hidden w-10 h-10 rounded-lg shadow-md border flex items-center justify-center transition-colors relative ${
+            className={`md:hidden w-[42px] h-[42px] border flex items-center justify-center transition-colors relative ${
               hasActiveFilters
                 ? "bg-primary border-primary text-white"
                 : "bg-surface border-outline-variant text-on-surface hover:bg-surface-container-low"
@@ -438,7 +425,7 @@ export default function MapView() {
           >
             <span className="material-symbols-outlined">tune</span>
           </button>
-          <div className="bg-surface rounded-lg shadow-md border border-outline-variant flex flex-col overflow-hidden">
+          <div className="bg-surface border border-outline-variant flex flex-col">
             <button
               type="button"
               onClick={() => mapRef.current?.zoomIn()}
@@ -457,18 +444,18 @@ export default function MapView() {
           <button
             type="button"
             onClick={handleLocateMe}
-            className="w-10 h-10 bg-surface rounded-lg shadow-md border border-outline-variant flex items-center justify-center hover:bg-surface-container-low text-primary transition-colors"
+            className="w-[42px] h-[42px] bg-surface border border-outline-variant flex items-center justify-center hover:bg-surface-container-low text-primary transition-colors"
           >
             <span className="material-symbols-outlined">my_location</span>
           </button>
         </div>
 
         {activeRouteListId == null && (
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 glass-panel rounded-full px-6 py-3 shadow-lg flex items-center gap-6 z-10 whitespace-nowrap">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-surface px-4 py-2.5 flex items-center gap-4 lg:gap-6 z-10 text-[13px] whitespace-nowrap">
             {Object.values(ENV_GROUP_STYLE).map((style) => (
               <div key={style.labelKey} className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full" style={{ backgroundColor: style.color }} />
-                <span className="font-label-sm text-label-sm text-on-surface font-bold">{t(`envGroupLabel.${style.labelKey}`)}</span>
+                <span>{t(`envGroupLabel.${style.labelKey}`)}</span>
               </div>
             ))}
           </div>

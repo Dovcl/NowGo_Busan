@@ -7,8 +7,8 @@
 // onReorder(newPlaces)를 호출한다 — 저장(API 호출)이나 지도 마커 갱신 같은 실제
 // 반영은 그 콜백 안에서 부모가 결정한다.
 import { useLayoutEffect, useRef, useState } from "react"
+import Photo from "./Photo"
 
-const GAP_PX = 8 // 컨테이너의 gap과 맞춘 값
 const DRAG_THRESHOLD = 6 // 이만큼 움직여야 "탭"이 아니라 "드래그"로 인정
 const SETTLE_MS = 200
 const SETTLE_TRANSITION = `top ${SETTLE_MS}ms cubic-bezier(0.2, 0, 0, 1)`
@@ -61,7 +61,7 @@ export default function ReorderablePlaceList({ places: initialPlaces, onReorder,
     ghost.style.margin = "0"
     ghost.style.zIndex = "50"
     ghost.style.pointerEvents = "none"
-    ghost.classList.add("shadow-xl", "scale-[1.02]")
+    ghost.classList.add("shadow-lg")
     document.body.appendChild(ghost)
     ghostRef.current = ghost
   }
@@ -82,7 +82,7 @@ export default function ReorderablePlaceList({ places: initialPlaces, onReorder,
       startX: e.clientX,
       startY: e.clientY,
       rect,
-      rowHeight: rect.height + GAP_PX,
+      rowHeight: rect.height,
       startIndex,
       currentIndex: startIndex,
       itemCount: (placesRef.current ?? []).length,
@@ -117,7 +117,7 @@ export default function ReorderablePlaceList({ places: initialPlaces, onReorder,
         next.splice(targetIndex, 0, moved)
         return next
       })
-      const badge = ghostRef.current?.querySelector(".rounded-full")
+      const badge = ghostRef.current?.querySelector("[data-order]")
       if (badge) badge.textContent = String(targetIndex + 1)
     }
   }
@@ -179,7 +179,7 @@ export default function ReorderablePlaceList({ places: initialPlaces, onReorder,
   })
 
   return (
-    <div className={`flex flex-col ${compact ? "gap-1.5" : "gap-2"}`}>
+    <div className="flex flex-col border-t border-line">
       {places.map((place, index) => (
         <div
           key={place.id}
@@ -191,33 +191,24 @@ export default function ReorderablePlaceList({ places: initialPlaces, onReorder,
           onPointerMove={handlePointerMove}
           onPointerUp={finishDrag}
           onPointerCancel={cancelDrag}
-          className={`flex items-center gap-2 bg-surface-container-lowest rounded-lg border select-none touch-none cursor-grab active:cursor-grabbing ${
-            compact ? "p-2" : "p-3 gap-3"
-          } ${draggingId === place.id ? "opacity-0 pointer-events-none" : "border-outline-variant/30 shadow-sm"}`}
+          className={`flex items-center bg-surface border-b border-line select-none touch-none cursor-grab active:cursor-grabbing ${
+            compact ? "gap-2 py-1.5" : "gap-3 lg:gap-[18px] py-3"
+          } ${draggingId === place.id ? "opacity-0 pointer-events-none" : ""}`}
         >
-          <span className={`material-symbols-outlined text-outline-variant shrink-0 ${compact ? "text-[16px]" : ""}`}>
+          <span className={`material-symbols-outlined text-on-surface-variant shrink-0 ${compact ? "text-[16px]" : ""}`}>
             drag_indicator
           </span>
-          <span
-            className={`rounded-full bg-primary text-on-primary font-label-sm font-bold flex items-center justify-center shrink-0 ${
-              compact ? "w-5 h-5 text-[11px]" : "w-6 h-6 text-label-sm"
-            }`}
-          >
+          <span data-order className={`shrink-0 font-heading text-primary ${compact ? "w-4 text-lg" : "w-6 text-2xl"}`}>
             {index + 1}
           </span>
-          {!compact && (
-            <div className="w-14 h-14 rounded-lg overflow-hidden bg-surface-dim shrink-0">
-              {place.image && <img className="w-full h-full object-cover" src={place.image} alt={place.name} draggable={false} />}
-            </div>
-          )}
-          {compact && place.image && (
-            <img className="w-8 h-8 rounded-md object-cover shrink-0" src={place.image} alt={place.name} draggable={false} />
-          )}
+          {/* 사진을 잡고 끌어도 브라우저의 이미지 끌기가 시작되지 않게 pointer-events-none */}
+          {!compact && <Photo src={place.image} alt={place.name} className="w-[92px] h-[68px] lg:w-[132px] lg:h-[88px] shrink-0 pointer-events-none" />}
+          {compact && place.image && <Photo src={place.image} alt={place.name} className="w-9 h-9 shrink-0 pointer-events-none" />}
           <div className="flex-1 min-w-0">
-            <p className={`font-bold text-on-surface truncate ${compact ? "font-label-sm text-label-sm" : "font-body-md text-body-md"}`}>
+            <p className={`font-bold ${compact ? "text-sm truncate" : "leading-snug"}`}>
               {place.name}
             </p>
-            {!compact && <p className="font-label-sm text-label-sm text-on-surface-variant truncate">{place.category}</p>}
+            {!compact && <p className="text-sm text-on-surface-variant truncate">{place.category}</p>}
           </div>
           {onDelete && (
             <button
@@ -227,9 +218,7 @@ export default function ReorderablePlaceList({ places: initialPlaces, onReorder,
                 e.stopPropagation()
                 handleDelete(place)
               }}
-              className={`shrink-0 rounded-full text-outline-variant hover:text-error hover:bg-error-container/20 transition-colors flex items-center justify-center ${
-                compact ? "w-6 h-6" : "w-8 h-8"
-              }`}
+              className={`btn-icon hover:text-error ${compact ? "w-6 h-6" : ""}`}
             >
               <span className={`material-symbols-outlined ${compact ? "text-[16px]" : "text-[20px]"}`}>close</span>
             </button>

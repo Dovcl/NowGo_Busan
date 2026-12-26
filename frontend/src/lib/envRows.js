@@ -4,21 +4,21 @@
 // labelKey는 t(`envRows.${labelKey}`, {ns: "placeDetail"})로 라벨을 찾는 키 — 이 파일은
 // 훅을 쓸 수 없는 순수 모듈이라 번역은 호출부(t)에 위임한다.
 export const ENV_ROWS = [
-  { labelKey: "temperature", icon: "thermostat", get: (e) => fmt(e.weather?.temperature, "℃") },
-  { labelKey: "feelsLike", icon: "device_thermostat", get: (e) => fmt(e.weather?.feelsLike, "℃") },
-  { labelKey: "humidity", icon: "water_drop", get: (e) => fmt(e.weather?.humidity, "%") },
-  { labelKey: "windSpeed", icon: "air", get: (e) => fmt(e.weather?.windSpeed, "m/s") },
-  { labelKey: "precipitationType", icon: "umbrella", get: (e, t) => precipitationTypeLabel(e.weather?.precipitationType, t) },
-  { labelKey: "pm10", icon: "blur_on", get: (e) => fmt(e.airQuality?.pm10, "㎍/㎥") },
-  { labelKey: "pm25", icon: "grain", get: (e) => fmt(e.airQuality?.pm25, "㎍/㎥") },
-  { labelKey: "uvIndex", icon: "wb_sunny", get: (e) => fmt(e.uvIndex, "") },
+  { labelKey: "temperature", get: (e) => fmt(e.weather?.temperature, "℃") },
+  { labelKey: "feelsLike", get: (e) => fmt(e.weather?.feelsLike, "℃") },
+  { labelKey: "humidity", get: (e) => fmt(e.weather?.humidity, "%") },
+  { labelKey: "windSpeed", get: (e) => fmt(e.weather?.windSpeed, "m/s") },
+  { labelKey: "precipitationType", get: (e, t) => precipitationTypeLabel(e.weather?.precipitationType, t) },
+  { labelKey: "pm10", get: (e) => fmt(e.airQuality?.pm10, "㎍/㎥") },
+  { labelKey: "pm25", get: (e) => fmt(e.airQuality?.pm25, "㎍/㎥") },
+  { labelKey: "uvIndex", get: (e) => fmt(e.uvIndex, "") },
   // 해운대/송정/임랑 반경 5km 안일 때만 값이 있음 — 그 밖엔 e.ripCurrent 자체가 null
   {
     labelKey: "ripRisk",
-    icon: "warning",
+   
     get: (e, t) => (e.ripCurrent?.riskLevel ? t(`ripLevel.${e.ripCurrent.riskLevel}`, { ns: "common" }) : null),
   },
-  { labelKey: "trafficCongestion", icon: "directions_car", get: (e, t) => trafficCongestionLabel(e.trafficCongestion, t) },
+  { labelKey: "trafficCongestion", get: (e, t) => trafficCongestionLabel(e.trafficCongestion, t) },
 ]
 
 export function fmt(value, unit) {

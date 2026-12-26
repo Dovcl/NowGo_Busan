@@ -19,31 +19,31 @@ export default function NotificationBell() {
   return (
     <div className="relative">
       <button
-        className="relative p-2 hover:bg-surface-container-low rounded-full transition-colors"
+        className="btn-icon relative"
         type="button"
         onClick={toggle}
       >
         <span className="material-symbols-outlined">notifications</span>
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-error text-on-error text-[10px] leading-4 font-bold text-center">
+          <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-error text-white text-[10px] leading-4 font-bold text-center">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute right-0 mt-1 bg-surface rounded-lg shadow-lg border border-outline-variant/30 py-1 w-80 max-h-96 overflow-y-auto z-50">
-          <p className="px-4 py-2 font-label-sm text-label-sm text-on-surface-variant">
+        <div className="absolute -right-10 lg:right-auto lg:left-0 mt-1 bg-surface border border-outline-variant py-1 w-80 max-h-96 overflow-y-auto z-50">
+          <p className="px-4 py-2 text-sm text-on-surface-variant">
             {t("weatherWarning.title")}
           </p>
           {warnings.length === 0 ? (
-            <p className="px-4 py-6 text-center font-body-md text-body-md text-on-surface-variant">
+            <p className="px-4 py-6 text-center text-[15px] text-on-surface-variant">
               {t("weatherWarning.empty")}
             </p>
           ) : (
             warnings.map((w) => (
               <div key={w.title + w.issuedAt} className="px-4 py-2 hover:bg-surface-container-low">
-                <p className="font-body-md text-body-md text-on-surface break-words">{w.title}</p>
-                <p className="font-label-sm text-label-sm text-on-surface-variant">{timeAgo(w.issuedAt, t)}</p>
+                <p className="text-[15px] text-on-surface break-words">{w.title}</p>
+                <p className="text-sm text-on-surface-variant">{timeAgo(w.issuedAt, t)}</p>
               </div>
             ))
           )}

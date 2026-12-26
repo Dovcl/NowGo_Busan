@@ -57,23 +57,23 @@ NowGo Busan은 공공 OpenAPI의 실시간 **대기·기온·강수·자외선·
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/search.png" alt="검색 결과" /><br /><sub>검색 결과</sub></td>
-    <td align="center"><img src="docs/images/detail.png" alt="관광지 상세" /><br /><sub>관광지 상세 · 점수 이유</sub></td>
-    <td align="center"><img src="docs/images/ranking.png" alt="점수 순위" /><br /><sub>NowGo Score 순위</sub></td>
+    <td align="center"><img src="docs/images/search.webp" alt="검색 결과" /><br /><sub>검색 결과</sub></td>
+    <td align="center"><img src="docs/images/detail.webp" alt="관광지 상세" /><br /><sub>관광지 상세 · 점수 이유</sub></td>
+    <td align="center"><img src="docs/images/ranking.webp" alt="점수 순위" /><br /><sub>NowGo Score 순위</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/images/top10.png" alt="TOP 10" /><br /><sub>지금 가기 좋은 TOP 10</sub></td>
-    <td align="center"><img src="docs/images/map.png" alt="지도" /><br /><sub>지도 · 클러스터링</sub></td>
-    <td align="center"><img src="docs/images/save-list.png" alt="저장 목록에 담기" /><br /><sub>저장 목록에 담기</sub></td>
+    <td align="center"><img src="docs/images/top10.webp" alt="TOP 10" /><br /><sub>지금 가기 좋은 TOP 10</sub></td>
+    <td align="center"><img src="docs/images/map.webp" alt="지도" /><br /><sub>지도 · 클러스터링</sub></td>
+    <td align="center"><img src="docs/images/save-list.webp" alt="저장 목록에 담기" /><br /><sub>저장 목록에 담기</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/images/list-route.png" alt="저장 목록 경로" /><br /><sub>저장 목록 · 지도 경로</sub></td>
-    <td align="center"><img src="docs/images/events.png" alt="축제·행사" /><br /><sub>축제·행사</sub></td>
-    <td align="center"><img src="docs/images/event-detail.png" alt="행사 상세" /><br /><sub>행사 상세</sub></td>
+    <td align="center"><img src="docs/images/list-route.webp" alt="저장 목록 경로" /><br /><sub>저장 목록 · 지도 경로</sub></td>
+    <td align="center"><img src="docs/images/events.webp" alt="축제·행사" /><br /><sub>축제·행사</sub></td>
+    <td align="center"><img src="docs/images/event-detail.webp" alt="행사 상세" /><br /><sub>행사 상세</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/images/calendar.png" alt="행사 캘린더" /><br /><sub>내 행사 캘린더</sub></td>
-    <td align="center"><img src="docs/images/bumbim.png" alt="부산 붐빔" /><br /><sub>부산 붐빔 · 주변 혼잡도</sub></td>
+    <td align="center"><img src="docs/images/calendar.webp" alt="행사 캘린더" /><br /><sub>내 행사 캘린더</sub></td>
+    <td align="center"><img src="docs/images/bumbim.webp" alt="부산 붐빔" /><br /><sub>부산 붐빔 · 주변 혼잡도</sub></td>
     <td></td>
   </tr>
 </table>

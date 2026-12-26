@@ -36,12 +36,12 @@ export default function AdminEventReview() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="px-4 md:px-container-margin py-4 md:py-8 pb-24 md:pb-8 max-w-4xl mx-auto w-full flex flex-col gap-gutter">
+      <div className="page xl:pr-[200px]">
         <div>
-          <h1 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">
+          <h1 className="page-title">
             {t("eventReview.title")}
           </h1>
-          <p className="font-body-md text-body-md text-on-surface-variant mt-1">
+          <p className="text-on-surface-variant mt-1.5 mb-7">
             {t("eventReview.subtitle")}
           </p>
         </div>
@@ -52,12 +52,11 @@ export default function AdminEventReview() {
           </div>
         ) : candidates.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-16 text-center">
-            <span className="material-symbols-outlined text-4xl text-outline-variant">task_alt</span>
-            <p className="font-body-md text-on-surface-variant">{t("eventReview.noItems")}</p>
+            <p className="text-on-surface-variant">{t("eventReview.noItems")}</p>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
-            <span className="font-label-sm text-[12px] text-outline">{t("eventReview.pendingCount", { count: candidates.length })}</span>
+          <div className="flex flex-col gap-8">
+            <span className="-mb-4 text-sm text-on-surface-variant">{t("eventReview.pendingCount", { count: candidates.length })}</span>
             {candidates.map((c) => (
               <CandidateCard key={c.id} candidate={c} busy={resolvingId === c.id} onResolve={(decision) => resolve(c.id, decision)} />
             ))}
@@ -71,29 +70,27 @@ export default function AdminEventReview() {
 function CandidateCard({ candidate, busy, onResolve }) {
   const { t } = useTranslation("admin")
   return (
-    <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 shadow-[0_4px_20px_rgba(0,0,0,0.05)] p-4 flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <span className="font-label-sm text-[11px] text-outline">
-          {t("eventReview.similarity", {
-            total: (candidate.total_score * 100).toFixed(0),
-            title: (candidate.title_score * 100).toFixed(0),
-            date: (candidate.date_score * 100).toFixed(0),
-            venue: (candidate.venue_score * 100).toFixed(0),
-          })}
-        </span>
-      </div>
+    <div className="border-t-2 border-on-surface pt-4 flex flex-col gap-3">
+      <p className="text-sm text-on-surface-variant">
+        {t("eventReview.similarity", {
+          total: (candidate.total_score * 100).toFixed(0),
+          title: (candidate.title_score * 100).toFixed(0),
+          date: (candidate.date_score * 100).toFixed(0),
+          venue: (candidate.venue_score * 100).toFixed(0),
+        })}
+      </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <EventSide side={candidate.a} />
         <EventSide side={candidate.b} />
       </div>
 
-      <div className="flex gap-2 pt-1 border-t border-outline-variant/20">
+      <div className="flex gap-3">
         <button
           type="button"
           disabled={busy}
           onClick={() => onResolve("DIFFERENT")}
-          className="flex-1 py-2 rounded-lg border border-outline-variant text-on-surface-variant font-label-sm text-[13px] font-bold hover:bg-surface-container transition-colors disabled:opacity-40"
+          className="btn flex-1"
         >
           {t("eventReview.different")}
         </button>
@@ -101,7 +98,7 @@ function CandidateCard({ candidate, busy, onResolve }) {
           type="button"
           disabled={busy}
           onClick={() => onResolve("SAME")}
-          className="flex-1 py-2 rounded-lg bg-primary text-on-primary font-label-sm text-[13px] font-bold hover:bg-primary/90 transition-colors disabled:opacity-40"
+          className="btn btn-primary flex-1"
         >
           {t("eventReview.same")}
         </button>
@@ -113,17 +110,15 @@ function CandidateCard({ candidate, busy, onResolve }) {
 function EventSide({ side }) {
   const { i18n } = useTranslation("admin")
   return (
-    <div className="flex gap-3 p-3 rounded-lg bg-surface border border-outline-variant/20">
-      <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-surface-container">
-        {side.image_url && <img className="w-full h-full object-cover" src={side.image_url} alt={side.title} />}
-      </div>
+    <div className="flex gap-3.5 p-4 bg-surface-container-low">
+      {side.image_url && <img className="w-16 h-16 object-cover shrink-0" src={side.image_url} alt={side.title} />}
       <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="font-label-sm text-[10px] font-bold text-outline uppercase">{side.source}</span>
-        <span className="font-body-md text-[13.5px] font-bold text-on-surface truncate">{side.title}</span>
+        <span className="text-sm font-bold text-primary">{side.source}</span>
+        <span className="font-bold leading-snug">{side.title}</span>
         {side.start_date && (
-          <span className="font-label-sm text-[11px] text-on-surface-variant">{formatDateRange(side.start_date, side.end_date, i18n.language)}</span>
+          <span className="text-sm text-on-surface-variant">{formatDateRange(side.start_date, side.end_date, i18n.language)}</span>
         )}
-        {side.venue && <span className="font-label-sm text-[11px] text-on-surface-variant truncate">{side.venue}</span>}
+        {side.venue && <span className="text-sm text-on-surface-variant truncate">{side.venue}</span>}
       </div>
     </div>
   )

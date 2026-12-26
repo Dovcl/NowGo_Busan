@@ -41,19 +41,19 @@ export default function SaveToListModal({ contentid, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={handleDone}>
+    <div className="modal" onClick={handleDone}>
       <div
-        className="bg-surface-container-lowest rounded-xl shadow-2xl w-full max-w-sm max-h-[80vh] flex flex-col"
+        className="bg-surface w-full max-w-[420px] max-h-[80vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-card-padding pb-2">
-          <h2 className="font-body-md text-body-md font-bold">{t("saveToListTitle")}</h2>
-          <button type="button" onClick={handleDone} className="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center">
+        <div className="flex items-center justify-between pl-8 pr-5 pt-7 pb-2">
+          <h2 className="section-title">{t("saveToListTitle")}</h2>
+          <button type="button" onClick={handleDone} className="btn-icon">
             <span className="material-symbols-outlined">close</span>
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-card-padding">
+        <div className="flex-1 overflow-y-auto px-8">
           {lists === null && (
             <div className="py-8 flex justify-center">
               <span className="material-symbols-outlined animate-spin text-primary">progress_activity</span>
@@ -63,26 +63,17 @@ export default function SaveToListModal({ contentid, onClose }) {
           {lists?.map((list) => (
             <label
               key={list.id}
-              className="flex items-center gap-3 py-3 cursor-pointer hover:bg-surface-container-low -mx-2 px-2 rounded-lg transition-colors"
+              className="flex items-center gap-3 py-3 border-b border-line cursor-pointer hover:text-primary transition-colors"
             >
-              <div
-                className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                  list.isDefault ? "bg-error/10 text-error" : "bg-surface-container text-on-surface"
-                }`}
-              >
-                <span className="material-symbols-outlined text-[20px]" style={list.isDefault ? { fontVariationSettings: "'FILL' 1" } : undefined}>
-                  {list.isDefault ? "favorite" : "list"}
-                </span>
-              </div>
               <div className="flex-1">
-                <p className="text-body-md font-body-md font-bold text-on-surface">{list.name}</p>
-                <p className="text-label-sm font-label-sm text-on-surface-variant">{t("placeCountInList", { count: list.itemCount })}</p>
+                <p className="font-bold">{list.name}</p>
+                <p className="text-sm text-on-surface-variant">{t("placeCountInList", { count: list.itemCount })}</p>
               </div>
               <input
                 type="checkbox"
                 checked={list.contains}
                 onChange={() => toggle(list)}
-                className="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary"
+                className="w-5 h-5 accent-primary"
               />
             </label>
           ))}
@@ -101,9 +92,9 @@ export default function SaveToListModal({ contentid, onClose }) {
                 onChange={(e) => setNewName(e.target.value)}
                 onBlur={() => !newName.trim() && setCreating(false)}
                 placeholder={t("listNamePlaceholder")}
-                className="flex-1 bg-surface border border-outline-variant rounded-lg px-3 py-2 text-body-md font-body-md focus:outline-none focus:border-primary"
+                className="field flex-1 min-w-0"
               />
-              <button type="submit" className="text-primary font-body-md font-bold px-2">
+              <button type="submit" className="btn btn-primary">
                 {t("add")}
               </button>
             </form>
@@ -111,18 +102,16 @@ export default function SaveToListModal({ contentid, onClose }) {
             <button
               type="button"
               onClick={() => setCreating(true)}
-              className="w-full flex items-center gap-3 py-3 hover:bg-surface-container-low -mx-2 px-2 rounded-lg transition-colors"
+              className="link py-3.5"
             >
-              <div className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center">
-                <span className="material-symbols-outlined text-[20px]">add</span>
-              </div>
-              <span className="text-body-md font-body-md font-bold text-primary">{t("newList")}</span>
+              <span className="material-symbols-outlined text-[20px]">add</span>
+              {t("newList")}
             </button>
           )}
         </div>
 
-        <div className="p-card-padding pt-3">
-          <button type="button" onClick={handleDone} className="w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary/90 transition-colors">
+        <div className="px-8 pt-4 pb-7">
+          <button type="button" onClick={handleDone} className="btn btn-primary w-full">
             {t("done")}
           </button>
         </div>

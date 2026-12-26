@@ -15,7 +15,7 @@ export default function BottomNavBar() {
   const { isLoggedIn, openLoginModal } = useAuth()
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center h-16 px-4 pb-safe bg-surface-container-lowest shadow-[0_-4px_20px_rgba(0,0,0,0.05)] rounded-t-xl z-50 border-t border-outline-variant/20 shrink-0">
+    <nav className="lg:hidden flex shrink-0 h-[68px] bg-surface border-t border-line z-30">
       {NAV_ITEMS.map((item) => (
         <NavLink
           key={item.to}
@@ -28,19 +28,17 @@ export default function BottomNavBar() {
             }
           }}
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center transition-transform active:scale-95 ${
-              isActive
-                ? "text-primary font-bold bg-primary-container/20 rounded-xl px-3 py-1"
-                : "text-on-surface-variant"
+            `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 text-xs text-center transition-colors ${
+              isActive ? "text-primary font-bold" : "text-on-surface-variant"
             }`
           }
         >
           {({ isActive }) => (
             <>
-              <span className={`material-symbols-outlined text-xl mb-1 ${isActive ? "filled-icon" : ""}`}>
+              <span className={`material-symbols-outlined ${isActive ? "filled-icon" : ""}`}>
                 {item.icon}
               </span>
-              <span className="font-label-sm text-label-sm">{t(`nav.${item.key}`)}</span>
+              <span>{t(`nav.${item.key}`)}</span>
             </>
           )}
         </NavLink>

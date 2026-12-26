@@ -12,8 +12,8 @@ export default function ScoreRangeSlider({ min, max, value, onChange }) {
   return (
     <div>
       <div className="relative h-5 flex items-center">
-        <div className="absolute inset-x-0 h-1.5 rounded-full bg-surface-container-high" />
-        <div className="absolute h-1.5 rounded-full bg-primary" style={{ left: `${loPct}%`, right: `${100 - hiPct}%` }} />
+        <div className="absolute inset-x-0 h-1 bg-surface-container" />
+        <div className="absolute h-1 bg-primary" style={{ left: `${loPct}%`, right: `${100 - hiPct}%` }} />
         <input
           type="range"
           min={min}
@@ -31,7 +31,7 @@ export default function ScoreRangeSlider({ min, max, value, onChange }) {
           className="range-thumb absolute inset-x-0 w-full appearance-none bg-transparent"
         />
       </div>
-      <div className="flex justify-between mt-1 font-label-sm text-label-sm text-on-surface-variant">
+      <div className="flex justify-between mt-1 text-[13px] text-on-surface-variant">
         <span>{lo}</span>
         <span>{hi}</span>
       </div>

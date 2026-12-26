@@ -122,36 +122,32 @@ export default function EventCalendarModal({
   const selectedEvents = eventsOnIso(selectedIso)
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end md:items-center justify-center">
-      <div className="absolute inset-0 bg-on-surface/30 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="relative bg-surface w-full md:max-w-5xl md:rounded-2xl rounded-t-3xl shadow-xl flex flex-col max-h-[92vh] md:max-h-[88vh] overflow-hidden">
-        <div className="md:hidden flex justify-center pt-2 pb-1 shrink-0">
-          <span className="w-9 h-1 rounded-full bg-outline-variant" />
-        </div>
-
-        <div className="flex items-center justify-between px-4 md:px-6 pt-1 md:pt-5 pb-3 border-b border-outline-variant/30 shrink-0">
+    <div className="modal">
+      <div className="absolute inset-0" onClick={onClose} />
+      <div className="relative bg-surface w-full md:max-w-[980px] flex flex-col max-h-[92vh] md:max-h-[88vh] overflow-hidden">
+        <div className="flex items-center justify-between pl-3 pr-3 md:px-7 pt-3 md:pt-6 pb-1 shrink-0">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => goMonth(-1)}
-              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-on-surface-variant"
+              className="btn-icon"
             >
-              <span className="material-symbols-outlined text-[20px]">chevron_left</span>
+              <span className="material-symbols-outlined text-2xl">chevron_left</span>
             </button>
-            <h3 className="font-headline-lg-mobile text-[17px] md:text-[24px] font-bold text-on-surface min-w-[104px] md:min-w-[140px] text-center">
+            <h3 className="section-title min-w-[112px] md:min-w-[140px] text-center">
               {formatMonthLabel(year, month, i18n.language)}
             </h3>
             <button
               type="button"
               onClick={() => goMonth(1)}
-              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-on-surface-variant"
+              className="btn-icon"
             >
-              <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+              <span className="material-symbols-outlined text-2xl">chevron_right</span>
             </button>
             <button
               type="button"
               onClick={goToday}
-              className="ml-1 hidden sm:inline-flex px-3 py-1 rounded-full border border-outline-variant text-[12px] font-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors"
+              className="btn btn-sm ml-2"
             >
               {t("today")}
             </button>
@@ -159,36 +155,35 @@ export default function EventCalendarModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-on-surface-variant"
+            className="btn-icon"
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <span className="material-symbols-outlined text-2xl">close</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-3 overflow-x-auto px-4 md:px-6 py-2.5 border-b border-outline-variant/20 shrink-0 hide-scrollbar">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 md:px-9 pt-1 pb-3 text-[13px] md:text-sm shrink-0">
           {Object.entries(EVENT_CATEGORIES).map(([key, cat]) => (
             <div key={key} className="flex items-center gap-1.5 shrink-0">
-              <span className={`w-2 h-2 md:w-2.5 md:h-2.5 rounded-full ${cat.dot}`} />
-              <span className="font-label-sm text-[11px] md:text-[12.5px] text-on-surface-variant">{t(`eventCategory.${key}`)}</span>
+              <span className={`w-2.5 h-2.5 rounded-full ${cat.dot}`} />
+              <span>{t(`eventCategory.${key}`)}</span>
             </div>
           ))}
-          <span className="ml-auto shrink-0 hidden sm:flex items-center gap-1 text-[11px] text-outline font-label-sm">
-            <span className="material-symbols-outlined text-[14px]">touch_app</span>
+          <span className="ml-auto hidden md:block text-on-surface-variant">
             {t("dragHint")}
           </span>
         </div>
 
-        <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-          <div className="md:w-[62%] shrink-0 flex flex-col overflow-y-auto md:border-r border-outline-variant/20">
-            <div className="grid grid-cols-7 px-2 md:px-3 pt-2 shrink-0">
+        <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
+          <div className="md:w-[66%] shrink-0 flex flex-col md:overflow-y-auto">
+            <div className="grid grid-cols-7 px-3 md:pl-7 md:pr-6 shrink-0">
               {weekdayShortLabels(i18n.language).map((w) => (
-                <div key={w} className="text-center font-label-sm text-[11px] md:text-[13px] text-outline py-1 md:py-1.5">
+                <div key={w} className="text-center md:text-left md:pl-3 text-sm font-bold text-on-surface-variant py-1.5">
                   {w}
                 </div>
               ))}
             </div>
             <div
-              className="grid grid-cols-7 gap-[3px] md:gap-1.5 px-2 md:px-3 pb-3 select-none touch-none"
+              className="grid grid-cols-7 px-3 md:pl-7 md:pr-6 pb-3 md:pb-7 select-none touch-none"
               onPointerMove={handleGridPointerMove}
               onPointerUp={handleGridPointerUp}
               onPointerCancel={handleGridPointerUp}
@@ -203,23 +198,23 @@ export default function EventCalendarModal({
                     key={iso}
                     data-iso={iso}
                     onPointerDown={() => handleCellPointerDown(iso)}
-                    className={`min-h-[58px] md:min-h-[96px] rounded-lg p-1 md:p-1.5 flex flex-col gap-[2px] md:gap-1 cursor-pointer transition-colors
-                      ${inMonth ? "" : "opacity-35"}
-                      ${inDrag ? "bg-primary-container/60" : isSelected ? "bg-primary-container/40" : "hover:bg-surface-container"}`}
+                    className={`min-h-[52px] md:min-h-[78px] min-w-0 border-t border-line p-1 md:p-1.5 flex flex-col gap-1 cursor-pointer transition-colors
+                      ${inMonth ? "" : "opacity-40"}
+                      ${inDrag || isSelected ? "bg-surface-container-low" : "hover:bg-surface-container-low"}`}
                   >
                     <span
-                      className={`w-5 h-5 md:w-7 md:h-7 rounded-full flex items-center justify-center text-[11px] md:text-[13px] font-bold mx-auto shrink-0
-                        ${isSelected ? "bg-primary text-on-primary" : isToday ? "border border-primary text-primary" : "text-on-surface"}`}
+                      className={`w-6 h-6 md:w-7 md:h-7 flex items-center justify-center text-sm mx-auto md:mx-0 shrink-0
+                        ${isSelected ? "bg-primary text-on-primary font-bold" : isToday ? "border border-primary text-primary font-bold" : ""}`}
                     >
                       {date.getDate()}
                     </span>
-                    <div className="flex flex-col gap-[2px] md:gap-1">
+                    <div className="flex flex-col gap-0.5">
                       {dayEvents.slice(0, 2).map((ev) => {
                         const cat = EVENT_CATEGORIES[ev.category]
                         return (
                           <span
                             key={ev.id}
-                            className={`text-[8.5px] md:text-[10.5px] leading-[13px] md:leading-[17px] px-1 md:px-1.5 rounded truncate font-bold ${cat.barBg} ${cat.barText} ${
+                            className={`text-[9px] md:text-xs leading-[13px] md:leading-[18px] px-1 truncate font-bold text-white ${cat.dot} ${
                               isCustomEventId(ev.id) ? "border border-dashed border-white/70" : ""
                             }`}
                           >
@@ -228,7 +223,7 @@ export default function EventCalendarModal({
                         )
                       })}
                       {dayEvents.length > 2 && (
-                        <span className="text-[8.5px] md:text-[10.5px] text-on-surface-variant text-center">+{dayEvents.length - 2}</span>
+                        <span className="text-[10px] md:text-xs text-on-surface-variant text-center md:text-left">+{dayEvents.length - 2}</span>
                       )}
                     </div>
                   </div>
@@ -237,22 +232,21 @@ export default function EventCalendarModal({
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 flex flex-col gap-3 md:gap-4 bg-background/60">
+          <div className="md:flex-1 md:min-h-0 md:overflow-y-auto mx-5 md:mx-0 py-4 md:py-0 md:mb-7 md:px-7 flex flex-col gap-3 border-t md:border-t-0 md:border-l border-line">
             {draft ? (
               <EventDraftForm range={dragRange} draft={draft} onChange={setDraft} onCancel={cancelDraft} onSave={saveDraft} />
             ) : (
               <>
                 <div>
-                  <h4 className="font-headline-lg-mobile text-[15px] md:text-[19px] font-bold text-on-surface">{formatDateLabel(selectedDate, i18n.language)}</h4>
-                  <p className="font-label-sm text-[12px] md:text-[13.5px] text-on-surface-variant mt-0.5">
+                  <h4 className="font-heading text-[22px] leading-8">{formatDateLabel(selectedDate, i18n.language)}</h4>
+                  <p className="text-sm text-on-surface-variant">
                     {selectedEvents.length > 0 ? t("scheduleCount", { count: selectedEvents.length }) : t("noSchedule")}
                   </p>
                 </div>
 
                 {allEvents.length === 0 && (
-                  <div className="flex flex-col items-center gap-2 py-8 text-center">
-                    <span className="material-symbols-outlined text-3xl text-outline-variant">event_available</span>
-                    <p className="font-label-sm text-[12.5px] text-on-surface-variant leading-relaxed">
+                  <div>
+                    <p className="text-[15px] text-on-surface-variant">
                       {t("noSavedEvents")}
                       <br />
                       {t("noSavedEventsHintPrefix")}<b className="text-on-surface">+</b>{t("noSavedEventsHintSuffix")}
@@ -269,29 +263,29 @@ export default function EventCalendarModal({
                   return (
                     <div
                       key={ev.id}
-                      className={`flex gap-3 pb-3 md:pb-4 border-b border-outline-variant/20 last:border-0 last:pb-0 ${excludedToday ? "opacity-40" : ""}`}
+                      className={`flex gap-3 pb-3.5 border-b border-line ${excludedToday ? "opacity-40" : ""}`}
                     >
-                      <div className="flex-1 min-w-0 flex flex-col gap-1 md:gap-1.5">
-                        <span className={`font-label-sm text-[10px] md:text-[11px] font-bold w-fit px-2 md:px-2.5 py-0.5 rounded-full ${cat.badgeBg} ${cat.badgeText}`}>
+                      <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                        <span className={`flex items-center gap-1.5 text-sm`}>
+                          <span className={`w-2.5 h-2.5 rounded-full ${cat.dot}`} />
                           {t(`eventCategory.${ev.category}`)}
                         </span>
-                        <span className={`font-body-md text-[13.5px] md:text-[16px] font-bold text-on-surface ${excludedToday ? "line-through" : ""}`}>
+                        <span className={`font-bold leading-snug ${excludedToday ? "line-through" : ""}`}>
                           {ev.title}
                         </span>
                         {ev.location && (
-                          <span className="font-label-sm text-[11.5px] md:text-[13px] text-on-surface-variant flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[13px] md:text-[15px]">location_on</span>
+                          <span className="text-sm text-on-surface-variant">
                             {ev.location}
                           </span>
                         )}
                         {isMultiDay && (
-                          <span className="font-label-sm text-[11px] md:text-[12.5px] text-outline">{formatDateRange(ev.startDate, ev.endDate, i18n.language)}</span>
+                          <span className="text-sm text-on-surface-variant">{formatDateRange(ev.startDate, ev.endDate, i18n.language)}</span>
                         )}
                         {isMultiDay && !isCustom && (
                           <button
                             type="button"
                             onClick={() => onToggleExcludedDate(ev.id, selectedIso)}
-                            className="w-fit font-label-sm text-[11px] md:text-[12px] text-primary hover:underline mt-0.5"
+                            className="link w-fit text-sm"
                           >
                             {excludedToday ? t("reincludeDate") : t("excludeThisDate")}
                           </button>
@@ -301,19 +295,19 @@ export default function EventCalendarModal({
                         <button
                           type="button"
                           onClick={() => onRemoveCustomEvent(ev.id)}
-                          className="w-7 h-7 md:w-9 md:h-9 rounded-full border border-outline-variant text-on-surface-variant hover:border-error hover:text-error flex items-center justify-center shrink-0 self-start"
+                          className="w-9 h-9 border border-outline-variant text-on-surface-variant hover:border-error hover:text-error flex items-center justify-center shrink-0 self-start"
                         >
-                          <span className="material-symbols-outlined text-[16px] md:text-[18px]">delete</span>
+                          <span className="material-symbols-outlined text-[20px]">delete</span>
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => onToggleSaved(ev.id)}
-                          className={`w-7 h-7 md:w-9 md:h-9 rounded-full flex items-center justify-center shrink-0 self-start transition-colors ${
-                            isSaved ? "bg-secondary text-white" : "border border-outline-variant text-on-surface-variant"
+                          className={`w-9 h-9 border flex items-center justify-center shrink-0 self-start transition-colors ${
+                            isSaved ? "bg-primary border-primary text-on-primary" : "border-outline-variant text-on-surface-variant"
                           }`}
                         >
-                          <span className="material-symbols-outlined text-[16px] md:text-[18px]">{isSaved ? "check" : "add"}</span>
+                          <span className="material-symbols-outlined text-[20px]">{isSaved ? "check" : "add"}</span>
                         </button>
                       )}
                     </div>
@@ -324,9 +318,8 @@ export default function EventCalendarModal({
           </div>
         </div>
 
-        <div className="hidden md:flex items-center gap-2 px-6 py-3.5 border-t border-outline-variant/20 bg-surface-container/60 shrink-0">
-          <span className="material-symbols-outlined text-[17px] text-secondary">bookmark</span>
-          <span className="font-label-sm text-[12.5px] text-on-surface-variant">{t("footerHint")}</span>
+        <div className="hidden md:block px-9 py-3 bg-surface-container-low text-sm shrink-0">
+          {t("footerHint")}
         </div>
       </div>
     </div>
@@ -339,11 +332,10 @@ function EventDraftForm({ range, draft, onChange, onCancel, onSave }) {
   if (!range) return null
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <span className="material-symbols-outlined text-primary text-[20px]">date_range</span>
+      <div>
         <div>
-          <h4 className="font-headline-lg-mobile text-[15px] font-bold text-on-surface">{t("newScheduleTitle")}</h4>
-          <p className="font-label-sm text-[12px] text-on-surface-variant">{formatDateRange(range.startDate, range.endDate, i18n.language)}</p>
+          <h4 className="font-heading text-[22px] leading-8">{t("newScheduleTitle")}</h4>
+          <p className="text-sm text-on-surface-variant">{formatDateRange(range.startDate, range.endDate, i18n.language)}</p>
         </div>
       </div>
       <input
@@ -351,7 +343,7 @@ function EventDraftForm({ range, draft, onChange, onCancel, onSave }) {
         value={draft.title}
         onChange={(e) => onChange({ ...draft, title: e.target.value })}
         placeholder={t("titlePlaceholder")}
-        className="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 text-[13.5px] font-body-md focus:outline-none focus:border-primary"
+        className="field"
       />
       <div className="flex flex-wrap gap-1.5">
         {Object.entries(EVENT_CATEGORIES).map(([key, cat]) => (
@@ -359,23 +351,24 @@ function EventDraftForm({ range, draft, onChange, onCancel, onSave }) {
             key={key}
             type="button"
             onClick={() => onChange({ ...draft, category: key })}
-            className={`px-2.5 py-1 rounded-full font-label-sm text-[11px] border transition-colors ${
-              draft.category === key ? `${cat.chipActive} border-transparent` : "border-outline-variant text-on-surface-variant"
+            className={`btn btn-sm font-normal ${
+              draft.category === key ? "border-primary text-primary" : ""
             }`}
           >
+            <span className={`w-2.5 h-2.5 rounded-full ${cat.dot}`} />
             {t(`eventCategory.${key}`)}
           </button>
         ))}
       </div>
       <div className="flex justify-end gap-2 pt-1">
-        <button type="button" onClick={onCancel} className="px-3 py-1.5 rounded-lg font-label-sm text-[12.5px] text-on-surface-variant hover:bg-surface-container">
+        <button type="button" onClick={onCancel} className="btn">
           {tCommon("actions.cancel")}
         </button>
         <button
           type="button"
           onClick={onSave}
           disabled={!draft.title.trim()}
-          className="px-4 py-1.5 rounded-lg font-label-sm text-[12.5px] bg-primary text-on-primary disabled:opacity-40"
+          className="btn btn-primary"
         >
           {tCommon("actions.save")}
         </button>

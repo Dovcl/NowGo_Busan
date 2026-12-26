@@ -28,47 +28,33 @@ export default function TopNavBar() {
   }
 
   return (
-    <header className="flex bg-surface/80 backdrop-blur-md border-b border-outline-variant justify-between items-center px-4 md:px-container-margin h-16 w-full shrink-0 sticky top-0 z-50">
-      <div className="flex items-center gap-8 min-w-0">
-        <NavLink
-          to="/"
-          className="font-display-lg text-body-md md:text-headline-lg font-bold text-primary flex items-center gap-1.5 md:gap-2 whitespace-nowrap shrink-0"
-        >
-          <span className="material-symbols-outlined text-primary text-xl md:text-3xl filled-icon">water</span>
-          NowGo Busan
-        </NavLink>
-        {/* 링크는 모바일에서 하단 탭바가 이미 담당해서 중복 안 되게 데스크톱에만 노출 */}
-        <nav className="hidden md:flex gap-6">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/"}
-              onClick={item.to === "/profile" ? handleProfileClick : undefined}
-              className={({ isActive }) =>
-                `font-body-md text-body-md py-1 cursor-pointer duration-200 transition-colors ${
-                  isActive
-                    ? "text-primary font-bold border-b-2 border-primary"
-                    : "text-on-surface-variant hover:text-primary"
-                }`
-              }
-            >
-              {t(`nav.${item.key}`)}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
-      <div className="flex items-center gap-4 text-on-surface-variant">
-        <div className="relative">
-          <button
-            className="p-2 hover:bg-surface-container-low rounded-full transition-colors"
-            type="button"
-            onClick={() => setLangMenuOpen((open) => !open)}
+    <header className="flex justify-between items-center shrink-0 h-[52px] px-5 z-40 bg-surface text-on-surface lg:w-52 lg:h-full lg:flex-col lg:items-start lg:justify-start lg:py-9 lg:pl-8 lg:pr-0 lg:border-r lg:border-line">
+      <NavLink to="/" className="font-heading text-xl lg:text-[25px] leading-9 tracking-[-0.03em] text-primary whitespace-nowrap">
+        NowGo Busan
+      </NavLink>
+      {/* 링크는 모바일에서 하단 탭바가 이미 담당해서 중복 안 되게 데스크톱에만 노출 */}
+      <nav className="hidden lg:flex flex-col gap-5 mt-11">
+        {NAV_ITEMS.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === "/"}
+            onClick={item.to === "/profile" ? handleProfileClick : undefined}
+            className={({ isActive }) =>
+              `text-[17px] leading-6 transition-colors hover:text-primary ${isActive ? "text-primary font-bold" : ""}`
+            }
           >
+            {t(`nav.${item.key}`)}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="flex items-center -mr-2 lg:mr-0 lg:-ml-2 lg:mt-12">
+        <div className="relative">
+          <button className="btn-icon" type="button" onClick={() => setLangMenuOpen((open) => !open)}>
             <span className="material-symbols-outlined">language</span>
           </button>
           {langMenuOpen && (
-            <div className="absolute right-0 mt-1 bg-surface rounded-lg shadow-lg border border-outline-variant/30 py-1 min-w-[120px] z-50">
+            <div className="absolute right-0 lg:right-auto lg:left-0 mt-1 bg-surface border border-outline-variant py-1 min-w-[132px] z-50">
               {supportedLanguages.map((lang) => (
                 <button
                   key={lang}
@@ -77,8 +63,8 @@ export default function TopNavBar() {
                     setLanguage(lang)
                     setLangMenuOpen(false)
                   }}
-                  className={`w-full text-left px-4 py-2 font-body-md text-body-md hover:bg-surface-container-low transition-colors ${
-                    lang === language ? "text-primary font-bold" : "text-on-surface"
+                  className={`w-full text-left px-4 py-2.5 text-[15px] hover:bg-surface-container-low transition-colors ${
+                    lang === language ? "text-primary font-bold" : ""
                   }`}
                 >
                   {t(`language.${lang}`)}
@@ -88,11 +74,7 @@ export default function TopNavBar() {
           )}
         </div>
         <NotificationBell />
-        <button
-          type="button"
-          onClick={() => (isLoggedIn ? navigate("/profile") : openLoginModal())}
-          className="p-2 hover:bg-surface-container-low rounded-full transition-colors"
-        >
+        <button type="button" onClick={() => (isLoggedIn ? navigate("/profile") : openLoginModal())} className="btn-icon">
           <span className={`material-symbols-outlined ${isLoggedIn ? "filled-icon text-primary" : ""}`}>account_circle</span>
         </button>
       </div>

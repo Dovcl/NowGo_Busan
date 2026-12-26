@@ -15,7 +15,7 @@ function createTooltipOverlay(kakao) {
 
   const bubble = document.createElement("div")
   bubble.className =
-    "bg-surface text-on-surface text-label-sm font-label-sm font-bold px-3 py-1.5 rounded-lg shadow-md border border-outline-variant whitespace-nowrap"
+    "bg-surface text-on-surface text-sm font-bold px-3 py-1.5 border border-outline-variant whitespace-nowrap"
   wrapper.appendChild(bubble)
 
   const arrow = document.createElement("div")
@@ -51,7 +51,7 @@ function createPinOverlay(kakao, map, place, onSelectPlace, fadeIn, tooltip) {
   const style = ENV_GROUP_STYLE[place.mapGroup] ?? DEFAULT_ENV_GROUP_STYLE
 
   const content = document.createElement("div")
-  content.className = `w-8 h-8 rounded-full flex items-center justify-center text-white shadow-md border-2 border-white cursor-pointer hover:scale-110 transition-transform ${
+  content.className = `w-8 h-8 rounded-full flex items-center justify-center text-white border-2 border-white cursor-pointer hover:scale-110 transition-transform ${
     fadeIn ? "opacity-0" : ""
   }`
   content.style.backgroundColor = style.color
@@ -74,7 +74,7 @@ function createPinOverlay(kakao, map, place, onSelectPlace, fadeIn, tooltip) {
 // 여러 관광지가 겹친 자리에 대신 그리는 숫자 배지. 클릭하면 그 지점으로 확대해서 펼쳐 보여준다.
 function createClusterOverlay(kakao, map, cluster, fadeIn) {
   const content = document.createElement("div")
-  content.className = `min-w-[40px] h-10 px-2 rounded-full flex items-center justify-center text-white font-bold shadow-md border-2 border-white cursor-pointer bg-primary hover:scale-110 transition-transform ${
+  content.className = `min-w-[40px] h-10 px-2 rounded-full flex items-center justify-center text-white font-bold border-2 border-white cursor-pointer bg-primary hover:scale-110 transition-transform ${
     fadeIn ? "opacity-0" : ""
   }`
   content.style.transition = fadeIn ? `opacity ${FADE_MS}ms` : ""
@@ -97,7 +97,7 @@ function createClusterOverlay(kakao, map, cluster, fadeIn) {
 function createRouteOverlay(kakao, map, place, index, onSelectPlace) {
   const content = document.createElement("div")
   content.className =
-    "w-8 h-8 rounded-full flex items-center justify-center text-white shadow-md border-2 border-white cursor-pointer bg-primary font-bold text-[13px] hover:scale-110 transition-transform opacity-0"
+    "w-8 h-8 rounded-full flex items-center justify-center text-white border-2 border-white cursor-pointer bg-primary font-bold text-[13px] hover:scale-110 transition-transform opacity-0"
   content.style.transition = `opacity ${FADE_MS}ms`
   content.textContent = String(index + 1)
   content.title = place.name
@@ -206,7 +206,7 @@ const KakaoMap = forwardRef(function KakaoMap({ places, onSelectPlace, route }, 
       map,
       path,
       strokeWeight: 4,
-      strokeColor: "#00328A",
+      strokeColor: "#0B6FB8",
       strokeOpacity: 0.8,
       strokeStyle: "solid",
     })
@@ -235,7 +235,7 @@ const KakaoMap = forwardRef(function KakaoMap({ places, onSelectPlace, route }, 
 
   if (error) {
     return (
-      <div className="absolute inset-0 flex items-center justify-center text-on-surface-variant text-body-md px-6 text-center bg-surface-dim">
+      <div className="absolute inset-0 flex items-center justify-center text-on-surface-variant px-6 text-center bg-surface-container">
         {error}
       </div>
     )

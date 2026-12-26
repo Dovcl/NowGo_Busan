@@ -3,6 +3,9 @@ import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { fetchTopPlaces } from "../services/placesService"
 import { fetchEnvironment } from "../services/environmentService"
+import Photo from "../components/Photo"
+import ScoreLabel from "../components/ScoreLabel"
+import haeundae from "../assets/haeundae.webp"
 import { STATUS, scoreToStatus, pmGradeToStatus, uvToLevel, ripLevelToStatus } from "../lib/status"
 import { weatherCondition } from "../lib/weather"
 import { RIP_BEACHES } from "../lib/ripBeaches"
@@ -68,255 +71,164 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="px-4 md:px-container-margin py-4 md:py-8 pb-24 md:pb-8 max-w-[1440px] mx-auto w-full flex flex-col gap-section-gap">
-        {/* Hero */}
-        <section className="relative rounded-xl overflow-hidden h-[300px] md:h-[400px] flex items-center justify-center shadow-lg">
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{
-              backgroundImage:
-                "url('https://lh3.googleusercontent.com/aida-public/AB6AXuCXylYg2spQ4sjNX9875cNZwT8xkLaoAgY7tifTcIFAJTtSwiH9kQ7b-MPA8SjfOLIYtKQI1rXbPi1NvW-Ei72Z8Gc82-rrBG-JNc4e0JWo2XxUOFSa3cpOoSKUiaviLmuctM7Pu2wzTkZkvZFG4PNIl8Ta6con0MdAUPsVJf__Uc79P51vxZbDnS8RNYAYvwspaLhSXLl5hAtuUGyWJi1WBnyur53C2jpWvkX_hnt3a8lFiMoL3Hkm')",
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent" />
-          <div className="relative z-10 flex flex-col items-center w-full max-w-3xl px-4 text-center mt-12">
-            <h1 className="font-display-lg text-display-lg text-white mb-4 drop-shadow-md">{t("heroTitle")}</h1>
-            <p className="font-body-md text-body-md text-white/90 mb-8 max-w-xl mx-auto drop-shadow">
-              {t("heroSubtitleLine1")}
-              <br />
-              {t("heroSubtitleLine2")}
-            </p>
-            <form
-              onSubmit={handleSearch}
-              className="w-full relative bg-surface rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.08)] flex items-center p-2 border border-outline-variant/30"
-            >
-              <span className="material-symbols-outlined text-outline ml-3 mr-2">search</span>
-              <input
-                className="w-full bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-outline-variant outline-none font-body-md"
-                placeholder={t("searchPlaceholder")}
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-              />
-              <button
-                type="submit"
-                className="bg-primary hover:bg-primary/90 text-white rounded-full w-10 h-10 flex items-center justify-center ml-2 transition-colors flex-shrink-0"
-              >
-                <span className="material-symbols-outlined">search</span>
-              </button>
-            </form>
-          </div>
-        </section>
+    <div className="h-full overflow-y-auto pb-10 lg:pb-16">
+      {/* Hero — 사진의 하늘 자리에 제목과 검색창을 둔다 */}
+      <section className="relative h-[470px] lg:h-[640px]">
+        <img className="w-full h-full object-cover object-[92%_50%] lg:object-[50%_40%]" src={haeundae} alt="" />
+        <div className="absolute inset-x-5 top-7 md:left-auto md:right-10 md:w-[440px] lg:right-16 lg:top-[72px] xl:w-[500px] text-white">
+          <h1 className="font-heading text-balance text-[42px] leading-[54px] lg:text-[60px] lg:leading-[76px] tracking-[-0.03em]">{t("heroTitle")}</h1>
+          <p className="mt-3.5 mb-6 text-[15px] lg:text-[17px]">
+            {t("heroSubtitleLine1")}
+            <br />
+            {t("heroSubtitleLine2")}
+          </p>
+          <form onSubmit={handleSearch} className="flex items-center h-12 bg-surface text-on-surface p-0.5">
+            <span className="material-symbols-outlined text-[20px] text-on-surface-variant mx-2.5">search</span>
+            <input
+              className="flex-1 min-w-0 h-full bg-transparent outline-none text-[15px] text-ellipsis placeholder:text-on-surface-variant"
+              placeholder={t("searchPlaceholder")}
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+            <button type="submit" className="h-full px-4 lg:px-5 bg-primary hover:bg-primary-dark text-on-primary text-[15px] font-bold whitespace-nowrap transition-colors">
+              {tCommon("actions.search")}
+            </button>
+          </form>
+        </div>
+      </section>
 
-        {/* Status cards */}
-        {environment && (() => {
-          const condition = weatherCondition(environment.weather?.sky, environment.weather?.precipitationType)
-          const pmGrade = Math.max(environment.airQuality?.pm10Grade ?? 0, environment.airQuality?.pm25Grade ?? 0) || null
-          const pmStatus = STATUS[pmGradeToStatus(pmGrade)]
-          const uv = uvToLevel(environment.uvIndex)
-          const uvStatus = STATUS[uv.status]
-          // 비시즌(10~5월)엔 API 자체가 값을 안 줘서 rip가 null일 수 있음 — 그때는
-          // 색상 없이 "정보 없음"으로 표시(멀쩡한 status를 억지로 끼워맞추지 않음).
-          const rip = ripEnv?.ripCurrent
-          const ripStatus = rip ? STATUS[ripLevelToStatus(rip.riskLevel)] : null
-          const traffic = crowdEnv?.trafficCongestion
-          const crowd = crowdLevel(traffic)
-          const crowdStatus = crowd ? STATUS[crowd.status] : null
+      {/* 지금 부산 상태 */}
+      {environment && (() => {
+        const condition = weatherCondition(environment.weather?.sky, environment.weather?.precipitationType)
+        const pmGrade = Math.max(environment.airQuality?.pm10Grade ?? 0, environment.airQuality?.pm25Grade ?? 0) || null
+        const uv = uvToLevel(environment.uvIndex)
+        // 비시즌(10~5월)엔 API 자체가 값을 안 줘서 rip가 null일 수 있음 — 그때는
+        // 색상 없이 "정보 없음"으로 표시(멀쩡한 status를 억지로 끼워맞추지 않음).
+        const rip = ripEnv?.ripCurrent
+        const traffic = crowdEnv?.trafficCongestion
+        const crowd = crowdLevel(traffic)
 
-          return (
-          <section className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-gutter">
-            <StatCard label={t("weatherLabel")} icon={condition.icon} iconClass={condition.color}>
-              <span className="font-score-display text-score-display text-on-surface leading-none">
-                {environment.weather?.temperature}
-                <span className="text-xl">°C</span>
-              </span>
-              <span className="font-label-sm text-label-sm text-on-surface-variant mt-1">{tCommon(`weatherCondition.${condition.textKey}`)}</span>
-              <StatFooter
-                left={[t("feelsLike", { value: fmt(environment.weather?.feelsLike, "°C") }), t("windSpeed", { value: fmt(environment.weather?.windSpeed, "m/s") })]}
-                right={[t("humidity", { value: fmt(environment.weather?.humidity, "%") }), tCommon(`weatherCondition.${condition.textKey}`)]}
-              />
-            </StatCard>
-
-            <StatCard label={t("airQualityLabel")} sub={t("busanAverage")} icon="sentiment_satisfied" iconClass={pmStatus.text}>
-              <span className={`font-headline-lg-mobile text-headline-lg-mobile leading-none mb-1 ${pmStatus.text}`}>
-                {pmGrade != null ? tCommon(`pmGrade.${pmGrade}`) : "-"}
-              </span>
-              <div className="flex items-center gap-1">
-                <span className={`w-2 h-2 rounded-full ${pmStatus.bg}`} />
-                <span className="font-label-sm text-[10px] text-outline">{t("pm25", { value: environment.airQuality?.pm25 })}</span>
-              </div>
-              <StatFooter single={[t("pm10", { value: environment.airQuality?.pm10 }), t("o3", { value: environment.airQuality?.o3 })]} />
-            </StatCard>
-
-            <StatCard label={t("uvLabel")} icon="light_mode" iconClass="text-tertiary-container">
-              <span className={`font-headline-lg-mobile text-headline-lg-mobile leading-none mb-1 ${uvStatus.text}`}>
-                {tCommon(`uvLevel.${uv.levelKey}`)}
-              </span>
-              <div className="flex items-center gap-1">
-                <span className={`w-2 h-2 rounded-full ${uvStatus.bg}`} />
-                <span className="font-label-sm text-[10px] text-outline">UV {environment.uvIndex}</span>
-              </div>
-              <div className="mt-2 pt-2 border-t border-outline-variant/30">
-                <span className="font-label-sm text-xs text-outline-variant">{t("sunscreenTip")}</span>
-              </div>
-            </StatCard>
-
-            <StatCard label={t("ripLabel")} icon="waves" iconClass={ripStatus ? ripStatus.text : "text-primary"}>
-              <SpotSelect value={ripKey} keys={RIP_BEACHES.map((b) => b.key)} name={(k) => t(`beaches.${k}`)} onChange={setRipKey} />
-              <div className="flex items-center gap-1">
-                <span className={`font-headline-lg-mobile text-headline-lg-mobile leading-none ${ripStatus ? ripStatus.text : "text-on-surface-variant"}`}>
-                  {rip ? tCommon(`ripLevel.${rip.riskLevel}`) : t("noInfo")}
-                </span>
-                {ripStatus && <span className={`w-2 h-2 rounded-full ${ripStatus.bg} inline-block`} />}
-              </div>
-              <div className="mt-2 pt-2 border-t border-outline-variant/30">
-                <span className="font-label-sm text-xs text-outline-variant">
-                  {rip ? t("waveInfo", { height: rip.waveHeight, temp: rip.waterTemp ?? "-" }) : t("seasonOnly")}
-                </span>
-              </div>
-            </StatCard>
-
-            <StatCard
+        return (
+          <section className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_1fr_1.25fr] lg:gap-x-5 lg:gap-y-6 px-5 py-2 lg:px-16 lg:py-7 bg-surface-container-low">
+            <Condition
+              label={t("weatherLabel")}
+              value={`${fmt(environment.weather?.temperature, "°C")} ${tCommon(`weatherCondition.${condition.textKey}`)}`}
+              details={[
+                t("feelsLike", { value: fmt(environment.weather?.feelsLike, "°C") }),
+                t("windSpeed", { value: fmt(environment.weather?.windSpeed, "m/s") }),
+                t("humidity", { value: fmt(environment.weather?.humidity, "%") }),
+              ]}
+            />
+            <Condition
+              label={`${t("airQualityLabel")} ${t("busanAverage")}`}
+              status={pmGradeToStatus(pmGrade)}
+              value={pmGrade != null ? tCommon(`pmGrade.${pmGrade}`) : "-"}
+              details={[
+                t("pm25", { value: environment.airQuality?.pm25 }),
+                t("pm10", { value: environment.airQuality?.pm10 }),
+                t("o3", { value: environment.airQuality?.o3 }),
+              ]}
+            />
+            <Condition
+              label={t("uvLabel")}
+              status={uv.status}
+              value={tCommon(`uvLevel.${uv.levelKey}`)}
+              details={[`UV ${fmt(environment.uvIndex)}`, t("sunscreenTip")]}
+            />
+            <Condition
+              label={t("ripLabel")}
+              select={<SpotSelect value={ripKey} keys={RIP_BEACHES.map((b) => b.key)} name={(k) => t(`beaches.${k}`)} onChange={setRipKey} />}
+              status={rip && ripLevelToStatus(rip.riskLevel)}
+              value={rip ? tCommon(`ripLevel.${rip.riskLevel}`) : t("noInfo")}
+              details={[rip ? t("waveInfo", { height: rip.waveHeight, temp: rip.waterTemp ?? "-" }) : t("seasonOnly")]}
+            />
+            <Condition
               label={t("crowdLabel")}
-              icon="groups"
-              iconClass={crowdStatus ? crowdStatus.text : "text-primary"}
-              className="hidden lg:flex"
-            >
-              <SpotSelect value={crowdKey} keys={CROWD_SPOTS.map((c) => c.key)} name={(k) => t(`crowdSpots.${k}`)} onChange={setCrowdKey} />
-              <span className={`font-headline-lg-mobile text-headline-lg-mobile leading-none mb-1 ${crowdStatus ? crowdStatus.text : "text-on-surface-variant"}`}>
-                {crowd ? t(`crowdLevel.${crowd.key}`) : traffic ? t("crowdCollecting") : t("noInfo")}
-              </span>
-              {crowdStatus && <span className={`w-2 h-2 rounded-full ${crowdStatus.bg} inline-block`} />}
-              {traffic?.currentSpeed != null && (
-                <StatFooter
-                  single={[t("currentSpeed", { value: traffic.currentSpeed.toFixed(0) }), t("baselineSpeed", { value: traffic.baselineSpeed?.toFixed(0) ?? "-" })]}
-                />
-              )}
-            </StatCard>
+              select={<SpotSelect value={crowdKey} keys={CROWD_SPOTS.map((c) => c.key)} name={(k) => t(`crowdSpots.${k}`)} onChange={setCrowdKey} />}
+              status={crowd?.status}
+              value={crowd ? t(`crowdLevel.${crowd.key}`) : traffic ? t("crowdCollecting") : t("noInfo")}
+              details={
+                traffic?.currentSpeed != null
+                  ? [t("currentSpeed", { value: traffic.currentSpeed.toFixed(0) }), t("baselineSpeed", { value: traffic.baselineSpeed?.toFixed(0) ?? "-" })]
+                  : []
+              }
+            />
           </section>
-          )
-        })()}
+        )
+      })()}
 
-        {/* TOP 10 */}
-        <section className="flex flex-col gap-4">
-          <div className="flex justify-between items-end border-b border-outline-variant/30 pb-2">
-            <h2 className="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface">
-              {t("top10Title")}
-            </h2>
-            <Link
-              to="/ranking"
-              className="font-label-sm text-label-sm text-primary font-bold hover:underline whitespace-nowrap flex items-center gap-0.5 shrink-0"
-            >
-              {t("viewAllRanking")}
-              <span className="material-symbols-outlined text-[16px]">chevron_right</span>
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-gutter">
-            {places.map((place) => {
-              const status = STATUS[place.status ?? scoreToStatus(place.score)]
-              return (
-                <Link
-                  key={place.id}
-                  to={`/place/${place.id}`}
-                  className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-all cursor-pointer border border-outline-variant/10 group"
-                >
-                  <div className="relative h-32 w-full">
-                    <img
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      src={place.image}
-                      alt={place.name}
-                    />
-                    <div className="absolute top-2 left-2 bg-secondary-container text-on-secondary-fixed font-bold text-xs px-2 py-1 rounded-md shadow">
-                      {place.rank}
-                    </div>
-                  </div>
-                  <div className="p-4 flex flex-col gap-2">
-                    <h3 className="font-body-md text-body-md font-bold text-on-surface truncate">{place.name}</h3>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-baseline gap-1">
-                        <span className={`font-score-display text-2xl font-bold ${status.text}`}>{place.score}</span>
-                        <span className={`font-label-sm text-[10px] font-bold ${status.text}`}>({tCommon(`status.${place.status ?? scoreToStatus(place.score)}`)})</span>
-                      </div>
-                      <span className="font-label-sm text-[10px] text-outline px-2 py-1 bg-surface-container rounded-full">
-                        {place.category}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        </section>
-      </div>
+      {/* TOP 10 */}
+      <section className="mt-9 lg:mt-14">
+        <div className="flex justify-between items-center gap-4 px-5 lg:px-16 mb-5">
+          <h2 className="section-title">{t("top10Title")}</h2>
+          <Link to="/ranking" className="link shrink-0">
+            {t("viewAllRanking")}
+            <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-1 gap-y-7 lg:gap-x-2 lg:gap-y-9 lg:pl-16">
+          {places.map((place, index) => (
+            <TopPlace key={place.id} place={place} index={index} />
+          ))}
+        </div>
+        <p className="px-5 lg:px-16 mt-6 text-sm text-on-surface-variant">{tCommon("photoCredit")}</p>
+      </section>
     </div>
   )
 }
 
-function StatCard({ label, sub, icon, iconClass, children, className = "" }) {
+// TOP 10 사진 벽에서 넓게 놓는 칸 — 1위는 가장 크게, 6·9·10위는 두 칸 폭(데스크톱 4칸 기준으로 빈자리가 없음)
+const WIDE_CELL = {
+  0: "col-span-2 lg:row-span-2",
+  5: "lg:col-span-2",
+  8: "lg:col-span-2",
+  9: "col-span-2",
+}
+
+function TopPlace({ place, index }) {
+  const first = index === 0
   return (
-    <div
-      className={`bg-surface-container-lowest rounded-xl p-card-padding shadow-[0_4px_20px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-shadow border border-outline-variant/20 flex flex-col justify-between ${className}`}
-    >
-      <div className="flex justify-between items-start mb-2">
-        <span className="font-label-sm text-label-sm text-on-surface-variant font-bold">
-          {label} {sub && <span className="font-normal">{sub}</span>}
-        </span>
+    <Link to={`/place/${place.id}`} className={`group min-w-0 ${WIDE_CELL[index] ?? ""}`}>
+      <Photo src={place.image} alt={place.name} className={`w-full ${first ? "h-[280px] lg:h-[488px]" : "h-[150px] lg:h-[200px]"}`} />
+      <div className="flex flex-wrap xl:flex-nowrap items-start gap-x-2 gap-y-0.5 pt-2.5 pl-2.5 pr-3 lg:pl-0">
+        <span className="w-[26px] shrink-0 font-heading text-[22px] leading-[26px] text-primary">{place.rank}</span>
+        <div className="flex-1 min-w-[96px]">
+          <h3 className={`group-hover:text-primary transition-colors ${first ? "font-heading font-normal text-2xl leading-[34px]" : "text-[15px] leading-[22px] font-medium"}`}>
+            {place.name}
+          </h3>
+          <p className="text-sm text-on-surface-variant">{place.category}</p>
+        </div>
+        <ScoreLabel score={place.score} status={place.status ?? scoreToStatus(place.score)} className="ml-[34px] xl:ml-0" />
       </div>
-      <div className="flex items-center gap-3 my-2">
-        <span className={`material-symbols-outlined text-4xl filled-icon ${iconClass}`}>{icon}</span>
-        <div className="flex flex-col flex-1 min-w-0">{children}</div>
+    </Link>
+  )
+}
+
+// 상태 한 칸: 이름(+지점 선택), 상태색 점과 값, 자세한 수치
+function Condition({ label, select, status, value, details }) {
+  return (
+    <div className="min-w-0 py-3.5 lg:py-0 border-b border-line last:border-b-0 lg:border-b-0">
+      <div className="flex justify-between items-center gap-2 text-sm min-h-6">
+        <span>{label}</span>
+        {select}
       </div>
+      <p className="flex items-center gap-2 font-heading text-[26px] leading-[38px]">
+        {status && <span className={`w-3 h-3 rounded-full shrink-0 ${STATUS[status].bg}`} />}
+        {value}
+      </p>
+      <p className="text-sm text-on-surface-variant">{details.join(", ")}</p>
     </div>
   )
 }
 
-// 위치를 못 받았을 때(기본값 표시 중) 카드 아래에 붙는 안내 한 줄
 // 지점 선택 드롭다운(클릭하면 아래로 목록이 펼쳐짐)
 function SpotSelect({ value, keys, name, onChange }) {
   return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="w-full mb-1 bg-transparent border border-outline-variant/40 rounded-md px-1.5 py-0.5 font-label-sm text-xs text-on-surface-variant cursor-pointer"
-    >
+    <select value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 bg-transparent text-sm font-bold cursor-pointer">
       {keys.map((k) => (
         <option key={k} value={k}>{name(k)}</option>
       ))}
     </select>
-  )
-}
-
-function StatFooter({ left, right, single }) {
-  if (single) {
-    return (
-      <div className="grid grid-cols-1 gap-1 mt-2 pt-2 border-t border-outline-variant/30">
-        {single.map((line) => (
-          <span key={line} className="font-label-sm text-xs text-outline">
-            {line}
-          </span>
-        ))}
-      </div>
-    )
-  }
-  return (
-    <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-outline-variant/30">
-      <div className="flex flex-col">
-        {left.map((line) => (
-          <span key={line} className="font-label-sm text-xs text-outline">
-            {line}
-          </span>
-        ))}
-      </div>
-      {right && (
-        <div className="flex flex-col">
-          {right.map((line) => (
-            <span key={line} className="font-label-sm text-xs text-outline">
-              {line}
-            </span>
-          ))}
-        </div>
-      )}
-    </div>
   )
 }

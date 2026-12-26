@@ -52,12 +52,12 @@ export default function SavedListDetail() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="max-w-3xl mx-auto w-full px-4 md:px-container-margin py-8 pb-24 md:pb-8 flex flex-col gap-gutter">
-        <div className="flex items-center gap-3">
+      <div className="page xl:pr-[200px]">
+        <div className="flex items-start gap-2 mb-5 -ml-2.5">
           <button
             type="button"
             onClick={() => navigate("/saved")}
-            className="w-10 h-10 rounded-full hover:bg-surface-container-low flex items-center justify-center shrink-0"
+            className="btn-icon lg:mt-2.5"
           >
             <span className="material-symbols-outlined">arrow_back</span>
           </button>
@@ -70,52 +70,47 @@ export default function SavedListDetail() {
                   onChange={(e) => setNameDraft(e.target.value)}
                   onBlur={() => setRenaming(false)}
                   placeholder={t("listNamePlaceholder")}
-                  className="flex-1 min-w-0 bg-surface border border-outline-variant rounded-lg px-3 py-1.5 font-headline-lg-mobile text-headline-lg-mobile md:text-headline-lg focus:outline-none focus:border-primary"
+                  className="page-title flex-1 min-w-0 bg-surface border border-outline-variant px-3 outline-none focus:border-primary"
                 />
-                <button type="submit" onMouseDown={(e) => e.preventDefault()} className="text-primary font-body-md font-bold shrink-0">
+                <button type="submit" onMouseDown={(e) => e.preventDefault()} className="btn btn-primary shrink-0">
                   {t("done")}
                 </button>
               </form>
             ) : (
               <div className="flex items-center gap-2">
-                <h1 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg font-bold text-on-surface truncate">
+                <h1 className="page-title truncate">
                   {list.name}
                 </h1>
                 {!list.isDefault && (
                   <button
                     type="button"
                     onClick={startRename}
-                    className="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center shrink-0"
+                    className="btn-icon"
                   >
-                    <span className="material-symbols-outlined text-[18px] text-on-surface-variant">edit</span>
+                    <span className="material-symbols-outlined text-[20px]">edit</span>
                   </button>
                 )}
               </div>
             )}
-            <p className="font-label-sm text-label-sm text-on-surface-variant">{t("placeCount", { count: places.length })}</p>
+            <p className="text-on-surface-variant mt-1">{t("placeCount", { count: places.length })}</p>
           </div>
           {!list.isDefault && (
             <button
               type="button"
               onClick={handleDeleteList}
-              className="w-10 h-10 rounded-full hover:bg-error-container/20 flex items-center justify-center shrink-0"
+              className="btn-icon lg:mt-2.5 text-error hover:text-error"
             >
-              <span className="material-symbols-outlined text-error">delete</span>
+              <span className="material-symbols-outlined">delete</span>
             </button>
           )}
         </div>
 
         {places.length > 0 && (
-          <div className="bg-primary-container/10 border border-primary/20 rounded-xl p-4 flex items-center gap-3">
-            <span className="material-symbols-outlined text-primary">drag_indicator</span>
-            <p className="font-label-sm text-label-sm text-on-surface-variant">
-              {t("dragHint")}
-            </p>
-          </div>
+          <p className="px-[18px] py-3.5 mb-3 bg-surface-container-low text-[15px]">{t("dragHint")}</p>
         )}
 
         {places.length === 0 && (
-          <p className="font-body-md text-on-surface-variant">{t("emptyList")}</p>
+          <p className="text-on-surface-variant">{t("emptyList")}</p>
         )}
 
         <ReorderablePlaceList

@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { fetchTopPlaces } from "../services/placesService"
-import { STATUS } from "../lib/status"
+import Photo from "../components/Photo"
+import ScoreLabel from "../components/ScoreLabel"
 
 const PAGE_SIZE = 20
 const ENV_GROUPS = ["해변", "산", "도심"]
@@ -43,62 +44,51 @@ export default function ScoreRanking() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="px-4 md:px-container-margin py-6 pb-24 md:pb-8 max-w-[1440px] mx-auto w-full flex flex-col gap-6">
-        <div>
-          <h1 className="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface">{t("title")}</h1>
-          <p className="font-label-sm text-on-surface-variant mt-1">
+      <div className="page">
+        <div className="mb-7">
+          <h1 className="page-title">{t("title")}</h1>
+          <p className="text-on-surface-variant mt-1.5">
             {loading ? tCommon("actions.loading") : t("resultUnit", { count: filtered.length })}
           </p>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-6">
-          <aside className="lg:w-56 shrink-0">
-            <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-4">
-              <div className="flex items-center justify-between mb-3">
-                <span className="font-label-sm font-bold text-on-surface">{t("typeLabel")}</span>
-                {envFilter.length > 0 && (
-                  <button type="button" onClick={() => setEnvFilter([])} className="font-label-sm text-[11px] text-primary">
-                    {t("resetLabel")}
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-col gap-2">
-                {ENV_GROUPS.map((group) => (
-                  <label key={group} className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={envFilter.includes(group)}
-                      onChange={() => toggleEnv(group)}
-                      className="accent-primary"
-                    />
-                    <span className="font-body-md text-[13.5px] text-on-surface">{tCommon(`envGroup.${group}`)}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
+        <div className="flex flex-col lg:flex-row gap-5 lg:gap-9">
+          <aside className="lg:w-[120px] shrink-0 flex flex-wrap items-center lg:flex-col lg:items-start gap-x-5 gap-y-2 lg:gap-y-3.5">
+            <span className="font-bold">{t("typeLabel")}</span>
+            {ENV_GROUPS.map((group) => (
+              <label key={group} className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={envFilter.includes(group)} onChange={() => toggleEnv(group)} className="w-5 h-5 accent-primary" />
+                {tCommon(`envGroup.${group}`)}
+              </label>
+            ))}
+            {envFilter.length > 0 && (
+              <button type="button" onClick={() => setEnvFilter([])} className="link">
+                {t("resetLabel")}
+              </button>
+            )}
           </aside>
 
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             {loading ? (
-              <div className="py-20 text-center font-label-sm text-on-surface-variant">{tCommon("actions.loading")}</div>
+              <div className="py-20 text-center text-on-surface-variant">{tCommon("actions.loading")}</div>
             ) : filtered.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-20 text-center">
-                <span className="material-symbols-outlined text-3xl text-outline-variant">query_stats</span>
-                <p className="font-label-sm text-[13px] text-on-surface-variant">{t("empty")}</p>
+                <span className="material-symbols-outlined text-3xl text-on-surface-variant">query_stats</span>
+                <p className="text-on-surface-variant">{t("empty")}</p>
               </div>
             ) : (
               <>
-                <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 overflow-hidden">
+                <div className="border-t border-line">
                   {visible.map((place) => (
                     <RankedPlaceRow key={place.id} place={place} />
                   ))}
                 </div>
                 {visibleCount < filtered.length && (
-                  <div className="flex justify-center mt-6">
+                  <div className="flex justify-center mt-7">
                     <button
                       type="button"
                       onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                      className="font-label-sm text-[13px] text-primary border border-primary/30 rounded-full px-5 py-2 hover:bg-primary/5 transition-colors"
+                      className="btn"
                     >
                       {t("loadMore", { visible: visible.length, total: filtered.length })}
                     </button>
@@ -116,30 +106,15 @@ export default function ScoreRanking() {
 // 음악 차트류 UI처럼 순위·이름·점수만 한 줄에 압축 — 카드형(큰 이미지)이라 스크롤이
 // 너무 길어진다는 피드백으로 교체. 썸네일은 식별용으로 작게만 남긴다.
 function RankedPlaceRow({ place }) {
-  const { t: tCommon } = useTranslation("common")
-  const status = STATUS[place.status]
-
   return (
-    <Link
-      to={`/place/${place.id}`}
-      className="flex items-center gap-3 px-4 py-3 border-b border-outline-variant/15 last:border-b-0 hover:bg-surface-container-low transition-colors"
-    >
-      <span className="w-6 shrink-0 text-center font-score-display text-[15px] font-bold text-on-surface-variant">
-        {place.rank}
-      </span>
-      <div className="w-11 h-11 rounded-lg overflow-hidden bg-surface-container shrink-0">
-        {place.image && <img className="w-full h-full object-cover" src={place.image} alt={place.name} />}
-      </div>
+    <Link to={`/place/${place.id}`} className="group flex items-center gap-3 lg:gap-[18px] py-3 border-b border-line">
+      <span className="w-[34px] shrink-0 font-heading text-2xl text-primary">{place.rank}</span>
+      <Photo src={place.image} alt={place.name} className="w-[92px] h-[68px] lg:w-[132px] lg:h-[88px] shrink-0" />
       <div className="flex-1 min-w-0">
-        <h3 className="font-body-md text-[14.5px] font-bold text-on-surface truncate">{place.name}</h3>
-        {place.category && (
-          <span className="font-label-sm text-[11px] text-outline truncate">{place.category}</span>
-        )}
+        <h3 className="font-bold leading-snug group-hover:text-primary transition-colors">{place.name}</h3>
+        <p className="text-sm text-on-surface-variant">{place.category}</p>
       </div>
-      <div className="flex items-baseline gap-1 shrink-0">
-        <span className={`font-score-display text-lg font-bold ${status.text}`}>{place.score}</span>
-        <span className={`font-label-sm text-[10px] font-bold whitespace-nowrap ${status.text}`}>({tCommon(`status.${place.status}`)})</span>
-      </div>
+      <ScoreLabel score={place.score} status={place.status} className="shrink-0" />
     </Link>
   )
 }

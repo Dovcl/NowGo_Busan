@@ -21,25 +21,20 @@ export default function AdminDataSources() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="px-4 md:px-container-margin py-6 pb-24 md:pb-8 max-w-4xl mx-auto w-full flex flex-col gap-gutter">
+      <div className="page xl:pr-[200px]">
         <div>
-          <h1 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg font-bold text-on-surface">
+          <h1 className="page-title">
             {t("dataSources.title")}
           </h1>
-          <p className="font-body-md text-body-md text-on-surface-variant mt-1">{t("dataSources.subtitle")}</p>
+          <p className="text-on-surface-variant mt-1.5 mb-7">{t("dataSources.subtitle")}</p>
         </div>
 
-        <div className="flex flex-col gap-gutter">
+        <div className="border-t-2 border-on-surface">
           {items.map((item) => (
-            <div
-              key={item.name}
-              className="bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-4 flex flex-col gap-1"
-            >
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="font-body-md text-body-md font-bold text-on-surface">{item.name}</h3>
-                <span className="font-label-sm text-[12px] text-on-surface-variant shrink-0">{item.provider}</span>
-              </div>
-              <p className="font-label-sm text-[13px] text-on-surface-variant">{item.usage}</p>
+            <div key={item.name} className="flex flex-wrap justify-between gap-x-5 py-3.5 border-b border-line">
+              <h3 className="font-bold">{item.name}</h3>
+              <span className="text-sm text-on-surface-variant">{item.provider}</span>
+              <p className="w-full text-[15px]">{item.usage}</p>
             </div>
           ))}
         </div>

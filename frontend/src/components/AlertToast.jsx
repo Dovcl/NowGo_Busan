@@ -13,12 +13,12 @@ export default function AlertToast({ toasts, onDismiss }) {
         <div
           key={toast.id}
           role="alert"
-          className="pointer-events-auto w-full md:w-96 max-w-full bg-surface border border-semantic-caution/40 shadow-lg rounded-xl p-4 flex gap-3 items-start"
+          className="pointer-events-auto w-full md:w-96 max-w-full bg-surface border border-outline-variant border-l-4 border-l-semantic-caution p-4 flex gap-3 items-start"
         >
           <span className="material-symbols-outlined text-semantic-caution shrink-0 filled-icon">warning</span>
           <div className="flex-1 min-w-0">
-            <p className="font-label-sm text-label-sm text-semantic-caution">{t("weatherWarning.badge")}</p>
-            <p className="font-body-md text-body-md text-on-surface break-words">{toast.title}</p>
+            <p className="text-sm font-bold text-on-surface">{t("weatherWarning.badge")}</p>
+            <p className="text-[15px] text-on-surface break-words">{toast.title}</p>
           </div>
           <button
             type="button"

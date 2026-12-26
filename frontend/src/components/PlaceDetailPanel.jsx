@@ -5,22 +5,19 @@ import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { usePlaceDetail } from "../hooks/usePlaceDetail"
 import { useSaveButton } from "../hooks/useSaveButton"
-import { ENV_ROWS } from "../lib/envRows"
 import { ENV_GROUP_STYLE, DEFAULT_ENV_GROUP_STYLE } from "../lib/envGroup"
 import { findNearbyPlaces } from "../lib/nearbyPlaces"
-import { STATUS, scoreToStatus } from "../lib/status"
+import { scoreToStatus } from "../lib/status"
+import EnvTable from "./EnvTable"
+import Photo from "./Photo"
+import ScoreLabel from "./ScoreLabel"
 import SaveToListModal from "./SaveToListModal"
 
 // place.score는 여러 활동 중 가장 낮은 점수(placesService.js::worstActivity) —
 // 신호등 caution/danger 경계와 동일한 70점 기준으로 대체 관광지를 제안한다.
 const LOW_SCORE_THRESHOLD = 70
 
-const INFO_ROWS = [
-  { key: "usetime", icon: "schedule" },
-  { key: "restdate", icon: "event_busy" },
-  { key: "parking", icon: "local_parking" },
-  { key: "usefee", icon: "payments" },
-]
+const INFO_ROWS = ["usetime", "restdate", "parking", "usefee"]
 
 function directionsUrl(place) {
   return `https://map.kakao.com/link/to/${encodeURIComponent(place.name)},${place.lat},${place.lng}`
@@ -28,7 +25,6 @@ function directionsUrl(place) {
 
 export default function PlaceDetailPanel({ placeId, anchorPlace, places, onClose }) {
   const { t } = useTranslation("placeDetail")
-  const { t: tCommon } = useTranslation("common")
   const { place, environment } = usePlaceDetail(placeId)
   const { isSaved, showModal, handleClick, closeModal } = useSaveButton(place?.id)
 
@@ -37,11 +33,8 @@ export default function PlaceDetailPanel({ placeId, anchorPlace, places, onClose
   const showAlternatives = place?.score != null && place.score <= LOW_SCORE_THRESHOLD
   const alternatives = showAlternatives ? findNearbyPlaces(anchorPlace, places ?? []) : []
 
-  const hasScore = place?.score != null
-  const scoreStatus = hasScore ? STATUS[place.status ?? scoreToStatus(place.score)] : null
-
   return (
-    <aside className="absolute md:relative inset-0 md:inset-auto z-20 w-full md:w-[400px] h-full shrink-0 bg-surface-container-lowest shadow-2xl flex flex-col overflow-y-auto">
+    <aside className="absolute md:relative inset-0 md:inset-auto z-20 w-full md:w-[360px] h-full shrink-0 bg-surface border-r border-line flex flex-col overflow-y-auto">
       {place === undefined && (
         <div className="flex-1 flex items-center justify-center">
           <span className="material-symbols-outlined animate-spin text-primary">progress_activity</span>
@@ -50,8 +43,8 @@ export default function PlaceDetailPanel({ placeId, anchorPlace, places, onClose
 
       {place === null && (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center">
-          <p className="font-body-md text-on-surface-variant">{t("notFound")}</p>
-          <button type="button" onClick={onClose} className="text-primary font-body-md hover:underline">
+          <p className="text-on-surface-variant">{t("notFound")}</p>
+          <button type="button" onClick={onClose} className="link">
             {t("backToMap")}
           </button>
         </div>
@@ -59,152 +52,75 @@ export default function PlaceDetailPanel({ placeId, anchorPlace, places, onClose
 
       {place && (
         <>
-          {/* Hero */}
-          <div className="relative w-full h-[220px] shrink-0 bg-surface-dim">
-            {place.image && <img className="w-full h-full object-cover" src={place.image} alt={place.name} />}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            <button
-              type="button"
-              onClick={onClose}
-              className="absolute top-4 left-4 w-10 h-10 rounded-full bg-surface/80 backdrop-blur flex items-center justify-center text-on-surface hover:bg-surface transition-colors shadow-md"
-            >
+          <div className="relative shrink-0">
+            <Photo src={place.image} alt={place.name} eager className="w-full h-[240px]" />
+            <button type="button" onClick={onClose} className="btn-icon absolute top-3 left-3 bg-surface">
               <span className="material-symbols-outlined">arrow_back</span>
             </button>
-            {hasScore && (
-              <div className="absolute top-4 right-4 bg-white rounded-lg px-3 py-1.5 shadow-lg flex items-baseline gap-1">
-                <span className={`font-score-display text-lg font-bold ${scoreStatus.text}`}>{place.score}</span>
-                <span className={`text-[10px] font-bold ${scoreStatus.text}`}>
-                  ({tCommon(`status.${place.status ?? scoreToStatus(place.score)}`)})
-                </span>
-              </div>
-            )}
-            <div className="absolute bottom-4 left-4 right-4 text-white">
-              <h1 className="text-headline-lg-mobile font-headline-lg-mobile leading-tight mb-1">{place.name}</h1>
-              <p className="text-label-sm font-label-sm opacity-90">{place.category}</p>
-            </div>
           </div>
 
-          <div className="p-card-padding flex flex-col gap-gutter">
+          <div className="px-6 py-5 flex flex-col gap-6">
+            <div>
+              <h1 className="section-title">{place.name}</h1>
+              <p className="text-sm text-on-surface-variant">{place.category}</p>
+              {place.score != null && <ScoreLabel score={place.score} status={place.status ?? scoreToStatus(place.score)} className="mt-2" />}
+            </div>
+
             {/* Actions */}
-            <div className="flex justify-around items-start px-2">
-              <a
-                href={directionsUrl(place)}
-                target="_blank"
-                rel="noreferrer"
-                className="flex flex-col items-center gap-2 group"
-              >
-                <div className="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md group-hover:-translate-y-1 transition-transform">
-                  <span className="material-symbols-outlined">directions</span>
-                </div>
-                <span className="text-label-sm font-label-sm text-on-surface">{t("directions")}</span>
+            <div className="grid grid-cols-2 gap-2">
+              <a href={directionsUrl(place)} target="_blank" rel="noreferrer" className="btn btn-primary">
+                {t("directions")}
               </a>
-              <button type="button" onClick={handleClick} className="flex flex-col items-center gap-2 group">
-                <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-transform group-hover:-translate-y-1 ${
-                    isSaved ? "bg-error text-white shadow-md" : "bg-surface-container text-on-surface shadow-sm"
-                  }`}
-                >
-                  <span className="material-symbols-outlined" style={isSaved ? { fontVariationSettings: "'FILL' 1" } : undefined}>
-                    {isSaved ? "bookmark" : "bookmark_add"}
-                  </span>
-                </div>
-                <span className={`text-label-sm font-label-sm ${isSaved ? "text-error font-bold" : "text-on-surface-variant"}`}>
-                  {isSaved ? t("saved") : t("save")}
-                </span>
+              <button type="button" onClick={handleClick} className={`btn ${isSaved ? "text-primary border-primary" : ""}`}>
+                <span className={`material-symbols-outlined text-[20px] ${isSaved ? "filled-icon" : ""}`}>{isSaved ? "bookmark" : "bookmark_add"}</span>
+                {isSaved ? t("saved") : t("save")}
               </button>
-              <Link to={`/place/${place.id}`} className="flex flex-col items-center gap-2 group">
-                <div className="w-12 h-12 rounded-full bg-surface-container text-on-surface flex items-center justify-center shadow-sm group-hover:-translate-y-1 transition-transform">
-                  <span className="material-symbols-outlined">open_in_full</span>
-                </div>
-                <span className="text-label-sm font-label-sm text-on-surface-variant">{t("details")}</span>
+              <Link to={`/place/${place.id}`} className="btn col-span-2">
+                {t("details")}
               </Link>
             </div>
 
             {showModal && <SaveToListModal contentid={place.id} onClose={closeModal} />}
 
             {/* Address / info */}
-            <div className="flex flex-col gap-1">
-              {place.addr && (
-                <div className="flex items-start gap-4 py-3 border-b border-surface-container px-2">
-                  <span className="material-symbols-outlined text-primary mt-0.5">location_on</span>
-                  <span className="text-body-md font-body-md text-on-surface">{place.addr}</span>
-                </div>
-              )}
-              {place.info &&
-                INFO_ROWS.map((row) => {
-                  const value = place.info[row.key]
-                  if (!value) return null
-                  return (
-                    <div key={row.key} className="flex items-start gap-4 py-3 border-b border-surface-container px-2">
-                      <span className="material-symbols-outlined text-primary mt-0.5">{row.icon}</span>
-                      <span className="text-body-md font-body-md text-on-surface">{value}</span>
+            <div className="text-[15px] border-t border-line">
+              {place.addr && <p className="py-2.5 border-b border-line">{place.addr}</p>}
+              {INFO_ROWS.map(
+                (key) =>
+                  place.info?.[key] && (
+                    <div key={key} className="flex gap-4 py-2.5 border-b border-line">
+                      <span className="w-16 shrink-0 text-on-surface-variant">{t(`infoRow.${key}`)}</span>
+                      <span className="min-w-0">{place.info[key]}</span>
                     </div>
                   )
-                })}
+              )}
               {place.homepage && (
-                <div className="flex items-start gap-4 py-3 px-2">
-                  <span className="material-symbols-outlined text-primary mt-0.5">language</span>
-                  <a
-                    href={place.homepage}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-body-md font-body-md text-primary hover:underline break-all"
-                  >
-                    {place.homepage}
-                  </a>
-                </div>
+                <a href={place.homepage} target="_blank" rel="noreferrer" className="block py-2.5 text-primary hover:underline break-all">
+                  {place.homepage}
+                </a>
               )}
             </div>
 
             {/* Live environment */}
             {environment && (
-              <div className="border-t border-outline-variant/30 pt-4">
-                <h3 className="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider mb-3">
-                  {t("weatherAirTitle")}
-                </h3>
-                <div className="grid grid-cols-2 gap-3 bg-surface-container-low p-4 rounded-xl">
-                  {ENV_ROWS.map((row) => {
-                    const value = row.get(environment, t)
-                    if (!value) return null
-                    return (
-                      <div key={row.labelKey} className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-primary text-[20px]">{row.icon}</span>
-                        <div>
-                          <p className="text-label-sm text-on-surface-variant">{t(`envRows.${row.labelKey}`)}</p>
-                          <p className="text-sm font-bold">{value}</p>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
+              <div>
+                <h3 className="font-bold mb-1">{t("weatherAirTitle")}</h3>
+                <EnvTable environment={environment} />
               </div>
             )}
 
             {showAlternatives && alternatives.length > 0 && (
-              <div className="border-t border-outline-variant/30 pt-4">
-                <h3 className="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider mb-3">
-                  {t("alternativesTitle")}
-                </h3>
-                <div className="flex flex-col gap-1">
-                  {alternatives.map((alt) => {
-                    const style = ENV_GROUP_STYLE[alt.mapGroup] ?? DEFAULT_ENV_GROUP_STYLE
-                    return (
-                      <Link
-                        key={alt.id}
-                        to={`/place/${alt.id}`}
-                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-surface-container-low"
-                      >
-                        <div
-                          className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-                          style={{ backgroundColor: `${style.color}30`, color: style.color }}
-                        >
-                          <span className="material-symbols-outlined text-[18px]">{style.icon}</span>
-                        </div>
-                        <span className="text-sm font-bold text-on-surface flex-1 truncate">{alt.name}</span>
-                      </Link>
-                    )
-                  })}
-                </div>
+              <div>
+                <h3 className="font-bold mb-1">{t("alternativesTitle")}</h3>
+                {alternatives.map((alt) => {
+                  const style = ENV_GROUP_STYLE[alt.mapGroup] ?? DEFAULT_ENV_GROUP_STYLE
+                  return (
+                    <Link key={alt.id} to={`/place/${alt.id}`} className="flex items-center gap-2.5 py-2.5 border-b border-line text-[15px] hover:text-primary">
+                      <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: style.color }} />
+                      <span className="flex-1 truncate">{alt.name}</span>
+                    </Link>
+                  )
+                })}
               </div>
             )}
           </div>
